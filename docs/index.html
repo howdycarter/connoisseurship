@@ -284,11 +284,14 @@ dt { color: var(--brown); font-weight: 600; }
 .rule-group > summary .topics { flex: 1; color: #413932; font-size: 1rem; }
 .rule-group > summary::after { margin-left: 1.5rem; }
 .rule-group > summary:hover { background: #f5e0b4; }
-.rule summary { grid-template-columns: 4.2rem 5.6rem minmax(0, 1fr) 1.25rem; }
+.rule summary {
+  grid-template-columns: 4.2rem 5.6rem minmax(0, 1fr) 1.25rem;
+  padding-inline: .7rem;
+}
+.rule summary:focus-visible { outline-offset: -3px; }
 .rule .level { grid-row: 1; grid-column: 2; }
 .rule, .chapter { border-top: 1px solid var(--line); }
 #catalog :is(details, summary, button, a) { scroll-margin-top: calc(var(--toolbar, 0px) + .6rem); }
-.rule { padding-inline: .7rem; }
 .rule summary, .chapter > summary {
   display: grid;
   align-items: center;
@@ -303,7 +306,7 @@ dt { color: var(--brown); font-weight: 600; }
 .level, .rule .references { font-size: .9rem; color: var(--muted); font-weight: 400; }
 .rule[data-level="error"] .level { color: #8a2815; font-weight: 650; }
 .rule[data-level="warning"] .level { color: #7e4517; }
-.rule-body { margin-left: 11.5rem; max-width: 48rem; padding-bottom: 1.15rem; }
+.rule-body { margin-inline: 12.2rem .7rem; max-width: 48rem; padding-bottom: 1.15rem; }
 .rule-body p:first-child { margin-top: 0; }
 .rule-body dl { margin-block: .95rem; }
 .rule .references { margin-top: .75rem; gap: .2rem 1.1rem; }
@@ -405,10 +408,14 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   #more { display: block; border: 1px solid #86735f; padding: .5rem .7rem; }
   #refine { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: .65rem; margin-top: .5rem; }
   #refine select { padding-inline: .35rem; }
-  .rule { padding-inline: .25rem; }
-  .rule summary { grid-template-columns: 3rem minmax(0,1fr) 1rem; align-items: baseline; gap: .1rem .48rem; padding-block: .75rem; }
+  .rule summary {
+    grid-template-columns: 2.5rem minmax(0,1fr) .85rem;
+    align-items: baseline;
+    gap: .1rem .375rem;
+    padding-block: .75rem;
+  }
   .rule .level { grid-row: 2; grid-column: 2; border: 0; padding: 0; }
-  .rule-body { margin: 0; padding: 0 .35rem 1rem; }
+  .rule-body { margin-inline: .7rem; padding-bottom: 1rem; }
   .chapter > summary { grid-template-columns: 7rem minmax(0,1fr) 1rem; }
   .chapter-body h4 { font-size: 1.4rem; }
 }
@@ -703,6 +710,14 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
 #check-findings button:hover mark { text-decoration: underline; }
 #check-findings a { display: inline-block; padding-block: .35rem; }
 .check-note { margin-top: 1rem; color: var(--muted); font-size: .92rem; }
+@media (min-width: 50.01rem) {
+  #check-result { margin-bottom: .5rem; }
+  #check-findings > div { margin-top: .6rem; padding-top: .6rem; line-height: 1.45; }
+  /* The full-height match button supplies its own space above the text. */
+  #check-findings > div:has(button) { padding-top: .25rem; }
+  #check-findings a { padding-block: 0 .2rem; }
+  #check-findings :focus-visible { outline-offset: 1px; }
+}
 @media (min-width: 50.01rem) and (min-height: 35rem) {
   .check-editor:not(:has(details[open])) { position: sticky; top: 1rem; }
 }

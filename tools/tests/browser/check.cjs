@@ -55,12 +55,22 @@ async function playground({page, find, click, fits}) {
   const field = find("#check-draft");
   const score = number => page.waitForFunction(value =>
     document.getElementById("check-score").textContent.trim() === value, String(number));
+  await click('header a[href="#check"]');
   await click("#check-sample");
   await find("#check-findings mark").first().waitFor();
   const sample = await field.inputValue();
   assert.match(await find("#check-status").innerText(), /5 text matches and 1 finding for the whole draft/);
   const offsets = (await find("#check-findings mark").allTextContents()).map(text => sample.indexOf(text));
   assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b), "highlights should follow draft order");
+  const matches = find("#check-findings > div:has(button)");
+  assert.equal(await matches.count(), 5);
+  assert.ok(await matches.evaluateAll(rows => rows.every(row =>
+    row.querySelector("button").getBoundingClientRect().height >= 44)), "keep full-size match targets");
+  if (page.viewportSize().width >= 1440) {
+    const last = await matches.last().boundingBox();
+    assert.ok(last.y + last.height <= page.viewportSize().height,
+      "all five sample matches should fit beside the draft");
+  }
   const layer = find("#check-highlights");
   assert.equal(await layer.textContent(), sample);
   assert.ok(await layer.locator("mark").first().isVisible());
@@ -264,8 +274,13 @@ async function journey(browser, width, height, javaScriptEnabled) {
       if (target === "#example-split-times") {
         await click('.edit:visible a[href="#U003"]');
         await page.goBack();
-        assert.ok(await find(target).isVisible());
-        assert.ok((await top(".gallery nav")) >= -1);
+        assert.equal(new URL(page.url()).hash, target);
+        await find(target).waitFor();
+        // The guide restores the selector on the frame after the browser's fragment scroll.
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+        const nav = await find(".gallery nav").boundingBox();
+        assert.ok(nav && nav.y >= -1 && nav.y + nav.height <= height,
+          "Back should keep the full example selector in view");
       }
     }
 

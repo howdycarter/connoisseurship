@@ -76,6 +76,14 @@
 #check-findings button:hover mark { text-decoration: underline; }
 #check-findings a { display: inline-block; padding-block: .35rem; }
 .check-note { margin-top: 1rem; color: var(--muted); font-size: .92rem; }
+@media (min-width: 50.01rem) {
+  #check-result { margin-bottom: .5rem; }
+  #check-findings > div { margin-top: .6rem; padding-top: .6rem; line-height: 1.45; }
+  /* The full-height match button supplies its own space above the text. */
+  #check-findings > div:has(button) { padding-top: .25rem; }
+  #check-findings a { padding-block: 0 .2rem; }
+  #check-findings :focus-visible { outline-offset: 1px; }
+}
 @media (min-width: 50.01rem) and (min-height: 35rem) {
   .check-editor:not(:has(details[open])) { position: sticky; top: 1rem; }
 }

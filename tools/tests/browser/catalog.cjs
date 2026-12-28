@@ -41,6 +41,11 @@ module.exports = async function catalog(page, phone) {
   await input.fill("G00");
   await input.press("Enter");
   await visibleFocus("G001");
+  const clearance = await find("#G001 > summary").evaluate(row => {
+    const id = row.querySelector("code").getBoundingClientRect();
+    return id.left - row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).outlineOffset);
+  });
+  assert.ok(clearance >= 6, "leave room between the focus outline and rule ID");
   assert.equal(await find("#more").getAttribute("aria-expanded"), "false");
   assert.equal(await find(".rule-group:visible").count(), 1);
   await click("#filters [type=reset]");
