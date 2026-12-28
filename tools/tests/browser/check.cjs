@@ -67,9 +67,12 @@ async function playground({page, find, click, fits}) {
   assert.ok(await matches.evaluateAll(rows => rows.every(row =>
     row.querySelector("button").getBoundingClientRect().height >= 44)), "keep full-size match targets");
   if (page.viewportSize().width >= 1440) {
-    const last = await matches.last().boundingBox();
-    assert.ok(last.y + last.height <= page.viewportSize().height,
-      "all five sample matches should fit beside the draft");
+    const findings = await find("#check-findings").boundingBox();
+    const result = await find("#check-result").boundingBox();
+    assert.ok(result.y > (await field.boundingBox()).y && result.x < findings.x,
+      "the score should sit under the draft beside long reports");
+    assert.ok(findings.y + findings.height <= page.viewportSize().height,
+      "the text matches and whole-draft finding should all fit beside the draft");
   }
   const layer = find("#check-highlights");
   assert.equal(await layer.textContent(), sample);

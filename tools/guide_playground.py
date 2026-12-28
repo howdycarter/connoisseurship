@@ -45,51 +45,53 @@ def playground_html():
         <p class="lead" id="check-help">Slopgate checks up to 8,000 characters as you type.
           The guide never uploads or saves your drafts.</p>
         <div class="check-desk">
-          <div class="check-editor">
-            <div class="check-bar">
-              <label for="check-draft" id="check-label">Your draft</label>
-              <label for="check-profile"><span>Profile</span>
-                <select id="check-profile">
-                  <option value="writing">Writing &amp; content</option>
-                  <option value="games">Games</option>
-                  <option value="ui">UI</option>
-                  <option value="code">Code</option>
-                  <option value="all">All rules</option>
-                </select>
-              </label>
-            </div>
-            <div class="check-paper">
-              <div id="check-highlights" aria-hidden="true"></div>
-              <textarea id="check-draft" rows="6" autocomplete="off" spellcheck="false"
-                aria-describedby="check-help check-error" placeholder="Paste or type here"></textarea>
-            </div>
-            <div class="check-bar">
-              <button type="button" id="check-compare" disabled>Start a revision</button>
-              <span id="check-count" title="Characters in this draft">0</span>
-              <button type="button" class="quiet" id="check-clear" hidden>Clear</button>
-            </div>
-            <p id="check-error" role="alert"></p>
-            <details id="check-history" hidden>
-              <summary>View original</summary>
-              <pre id="check-original"></pre>
-            </details>
-          </div>
-          <div class="check-report">
-            <p id="check-pending" aria-hidden="true" hidden>Checking your draft…</p>
-            <div id="check-example">
-              <h3>Try a ferry notice</h3>
-              <p><samp>{escape(sample)}</samp></p>
-              <button type="button" class="quiet" id="check-sample">Check this sample</button>
-            </div>
-            <div role="status" aria-atomic="true">
-              <div class="check-bar" id="check-result" hidden>
-                <span id="check-before" hidden>Original <b id="check-baseline"></b><small>/100</small></span>
-                <span><span id="check-score-label">Score</span> <b id="check-score"></b><small>/100</small></span>
+          <div class="check-work">
+            <div class="check-editor">
+              <div class="check-bar">
+                <label for="check-draft" id="check-label">Your draft</label>
+                <label for="check-profile"><span>Profile</span>
+                  <select id="check-profile">
+                    <option value="writing">Writing &amp; content</option>
+                    <option value="games">Games</option>
+                    <option value="ui">UI</option>
+                    <option value="code">Code</option>
+                    <option value="all">All rules</option>
+                  </select>
+                </label>
               </div>
-              <p id="check-status"></p>
+              <div class="check-paper">
+                <div id="check-highlights" aria-hidden="true"></div>
+                <textarea id="check-draft" rows="6" autocomplete="off" spellcheck="false"
+                  aria-describedby="check-help check-error" placeholder="Paste or type here"></textarea>
+              </div>
+              <div class="check-bar">
+                <button type="button" id="check-compare" disabled>Start a revision</button>
+                <span id="check-count" title="Characters in this draft">0</span>
+                <button type="button" class="quiet" id="check-clear" hidden>Clear</button>
+              </div>
+              <p id="check-error" role="alert"></p>
+              <details id="check-history" hidden>
+                <summary>View original</summary>
+                <pre id="check-original"></pre>
+              </details>
             </div>
-            <div id="check-findings"></div>
+            <div class="check-report">
+              <p id="check-pending" aria-hidden="true" hidden>Checking your draft…</p>
+              <div id="check-example">
+                <h3>Try a ferry notice</h3>
+                <p><samp>{escape(sample)}</samp></p>
+                <button type="button" class="quiet" id="check-sample">Check this sample</button>
+              </div>
+              <div role="status" aria-atomic="true">
+                <div class="check-bar" id="check-result" hidden>
+                  <span id="check-before" hidden>Original <b id="check-baseline"></b><small>/100</small></span>
+                  <span><span id="check-score-label">Score</span> <b id="check-score"></b><small>/100</small></span>
+                </div>
+                <p id="check-status"></p>
+              </div>
+            </div>
           </div>
+          <div id="check-findings"></div>
         </div>
         <p class="check-note">This checks plain snippets with the default rules.
           For file types and project settings, <a href="#install">run the command line tool</a>.</p>

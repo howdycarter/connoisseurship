@@ -199,7 +199,8 @@ dt { color: var(--brown); font-weight: 600; }
 
 /* Keep the field steady when a search narrows to zero matches. */
 #rules, #chapters { border-top: 2px solid var(--ink); }
-#rules { min-height: 75vh; min-height: 75svh; padding-block: 3rem; scroll-margin-top: 0; }
+#rules { padding-block: 3rem; scroll-margin-top: 0; }
+#rules:has([type=reset]:not([hidden])) { min-height: 75vh; min-height: 75svh; }
 #rules .lead { margin: .72rem 0 1.15rem; }
 .search-tools {
   position: sticky;
@@ -414,7 +415,7 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
     gap: .1rem .375rem;
     padding-block: .75rem;
   }
-  .rule .level { grid-row: 2; grid-column: 2; border: 0; padding: 0; }
+  .rule .level { grid-row: 2; grid-column: 2; font-size: 1rem; line-height: 1.45; }
   .rule-body { margin-inline: .7rem; padding-bottom: 1rem; }
   .chapter > summary { grid-template-columns: 7rem minmax(0,1fr) 1rem; }
   .chapter-body h4 { font-size: 1.4rem; }
@@ -443,7 +444,8 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   .ledger-head { font-size: .83rem; }
   .draft { padding: .75rem 0; grid-template-columns: 1.7rem 1fr; gap: .25rem .58rem; }
   .draft b { font-size: 1rem; width: 1.55rem; height: 1.55rem; }
-  .score { justify-self: end; font-size: .98rem; line-height: 1.55rem; }
+  .score { justify-self: end; font-size: 1.1rem; line-height: 1.55rem; }
+  .score small { font-size: 1.05rem; }
   .draft .message { grid-column: 1 / -1; grid-row: 2; font-size: 1.13rem; line-height: 1.36; }
   #verdict { font-size: .97rem; }
   .gallery { gap: 1rem; }
@@ -637,9 +639,10 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
 .check-desk {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 4%;
+  column-gap: 4%;
   align-items: start;
 }
+.check-work { display: contents; }
 .check-bar {
   display: flex;
   justify-content: space-between;
@@ -703,7 +706,10 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   margin-bottom: .75rem;
 }
 #check-result b { font: bold 1.36rem var(--mono); }
-#check-result small { color: var(--muted); font: .9rem var(--mono); }
+#check-result small { color: var(--muted); font: 1rem var(--mono); }
+#check-status { text-wrap: balance; }
+#check-findings { overflow-wrap: anywhere; }
+#check-findings:empty { display: none; }
 #check-findings > div { margin-top: .9rem; border-top: 1px solid #bca078; padding-top: .7rem; }
 #check-findings button { display: block; width: 100%; font-size: .95rem; }
 #check-findings mark { font: 1.17rem/1.5 var(--serif); }
@@ -711,6 +717,12 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
 #check-findings a { display: inline-block; padding-block: .35rem; }
 .check-note { margin-top: 1rem; color: var(--muted); font-size: .92rem; }
 @media (min-width: 50.01rem) {
+  .check-editor { grid-row: span 2; }
+  /* Keep the score with the draft when the reader scrolls through a long list. */
+  .check-work:has(+ #check-findings > :nth-child(4)) { display: block; }
+  .check-work:has(+ #check-findings > :nth-child(4)) .check-report { margin-top: 1.5rem; }
+  #check-findings:has(> :nth-child(4)) { border-block: 3px double var(--brown); padding-bottom: .75rem; }
+  #check-findings:has(> :nth-child(4)) > div:first-child { border: none; margin-top: 0; }
   #check-result { margin-bottom: .5rem; }
   #check-findings > div { margin-top: .6rem; padding-top: .6rem; line-height: 1.45; }
   /* The full-height match button supplies its own space above the text. */
@@ -718,11 +730,12 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   #check-findings a { padding-block: 0 .2rem; }
   #check-findings :focus-visible { outline-offset: 1px; }
 }
-@media (min-width: 50.01rem) and (min-height: 35rem) {
-  .check-editor:not(:has(details[open])) { position: sticky; top: 1rem; }
+@media (min-width: 50.01rem) and (min-height: 40rem) {
+  .check-work:not(:has(details[open])) { position: sticky; top: 1rem; }
 }
 @media (max-width: 50rem) {
   .check-desk { grid-template-columns: minmax(0,1fr); gap: 1.2rem; }
+  #check-findings > div:first-child { margin-top: 0; padding-top: 0; border: none; }
   #check-draft, #check-highlights { font-size: 1.12rem; }
   #check-draft { height: 8rem; }
   #check-profile { margin-left: .15rem; padding-inline: .3rem; }
@@ -1155,51 +1168,53 @@ Switch panel        [Daylight]   [Warm]</code></pre></dd>
         <p class="lead" id="check-help">Slopgate checks up to 8,000 characters as you type.
           The guide never uploads or saves your drafts.</p>
         <div class="check-desk">
-          <div class="check-editor">
-            <div class="check-bar">
-              <label for="check-draft" id="check-label">Your draft</label>
-              <label for="check-profile"><span>Profile</span>
-                <select id="check-profile">
-                  <option value="writing">Writing &amp; content</option>
-                  <option value="games">Games</option>
-                  <option value="ui">UI</option>
-                  <option value="code">Code</option>
-                  <option value="all">All rules</option>
-                </select>
-              </label>
-            </div>
-            <div class="check-paper">
-              <div id="check-highlights" aria-hidden="true"></div>
-              <textarea id="check-draft" rows="6" autocomplete="off" spellcheck="false"
-                aria-describedby="check-help check-error" placeholder="Paste or type here"></textarea>
-            </div>
-            <div class="check-bar">
-              <button type="button" id="check-compare" disabled>Start a revision</button>
-              <span id="check-count" title="Characters in this draft">0</span>
-              <button type="button" class="quiet" id="check-clear" hidden>Clear</button>
-            </div>
-            <p id="check-error" role="alert"></p>
-            <details id="check-history" hidden>
-              <summary>View original</summary>
-              <pre id="check-original"></pre>
-            </details>
-          </div>
-          <div class="check-report">
-            <p id="check-pending" aria-hidden="true" hidden>Checking your draft…</p>
-            <div id="check-example">
-              <h3>Try a ferry notice</h3>
-              <p><samp>Here&#x27;s the thing. Experts agree our innovative solutions deliver seamless boarding. Get started.</samp></p>
-              <button type="button" class="quiet" id="check-sample">Check this sample</button>
-            </div>
-            <div role="status" aria-atomic="true">
-              <div class="check-bar" id="check-result" hidden>
-                <span id="check-before" hidden>Original <b id="check-baseline"></b><small>/100</small></span>
-                <span><span id="check-score-label">Score</span> <b id="check-score"></b><small>/100</small></span>
+          <div class="check-work">
+            <div class="check-editor">
+              <div class="check-bar">
+                <label for="check-draft" id="check-label">Your draft</label>
+                <label for="check-profile"><span>Profile</span>
+                  <select id="check-profile">
+                    <option value="writing">Writing &amp; content</option>
+                    <option value="games">Games</option>
+                    <option value="ui">UI</option>
+                    <option value="code">Code</option>
+                    <option value="all">All rules</option>
+                  </select>
+                </label>
               </div>
-              <p id="check-status"></p>
+              <div class="check-paper">
+                <div id="check-highlights" aria-hidden="true"></div>
+                <textarea id="check-draft" rows="6" autocomplete="off" spellcheck="false"
+                  aria-describedby="check-help check-error" placeholder="Paste or type here"></textarea>
+              </div>
+              <div class="check-bar">
+                <button type="button" id="check-compare" disabled>Start a revision</button>
+                <span id="check-count" title="Characters in this draft">0</span>
+                <button type="button" class="quiet" id="check-clear" hidden>Clear</button>
+              </div>
+              <p id="check-error" role="alert"></p>
+              <details id="check-history" hidden>
+                <summary>View original</summary>
+                <pre id="check-original"></pre>
+              </details>
             </div>
-            <div id="check-findings"></div>
+            <div class="check-report">
+              <p id="check-pending" aria-hidden="true" hidden>Checking your draft…</p>
+              <div id="check-example">
+                <h3>Try a ferry notice</h3>
+                <p><samp>Here&#x27;s the thing. Experts agree our innovative solutions deliver seamless boarding. Get started.</samp></p>
+                <button type="button" class="quiet" id="check-sample">Check this sample</button>
+              </div>
+              <div role="status" aria-atomic="true">
+                <div class="check-bar" id="check-result" hidden>
+                  <span id="check-before" hidden>Original <b id="check-baseline"></b><small>/100</small></span>
+                  <span><span id="check-score-label">Score</span> <b id="check-score"></b><small>/100</small></span>
+                </div>
+                <p id="check-status"></p>
+              </div>
+            </div>
           </div>
+          <div id="check-findings"></div>
         </div>
         <p class="check-note">This checks plain snippets with the default rules.
           For file types and project settings, <a href="#install">run the command line tool</a>.</p>
