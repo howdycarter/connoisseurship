@@ -24,3 +24,9 @@ python tools/slopgate.py README.md --min-score 90
 ```
 
 Each builder supports `--check` for a read-only comparison. Include the generated files with the change. Inspect the guide at narrow and wide widths, check the filters with a keyboard and open it with JavaScript disabled. Report what you tested and what you could not verify. Some test fixtures deliberately fail the linter. Keep those failures meaningful.
+
+## Publish the field guide
+
+Commit the rebuilt `docs/index.html` with its sources. On each push to `main`, [GitHub Actions](.github/workflows/checks.yml) waits for the Linux and Windows checks, publishes only that file to [Cloudflare](https://connoisseurship.newton-carter.workers.dev/), then compares the live HTML with the checked commit. Pull requests run the checks without deploying.
+
+The `cloudflare-production` environment allows only `main`. If you rotate its `CLOUDFLARE_API_TOKEN`, grant Individual Workers Editor for the `connoisseurship` Worker only. Keep `CLOUDFLARE_ACCOUNT_ID` in the same environment.

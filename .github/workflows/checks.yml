@@ -68,3 +68,59 @@ jobs:
           assert report["grade"] == os.environ["GRADE"]
           assert os.environ["PASSED"] == "true"
           assert any(f["category"] == "games" for f in report["files"][0]["findings"])
+
+  deploy:
+    name: Deploy field guide
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'howdycarter/connoisseurship'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: cloudflare-production
+      cancel-in-progress: false
+    environment:
+      name: cloudflare-production
+      url: https://connoisseurship.newton-carter.workers.dev/
+    defaults:
+      run:
+        working-directory: .github/cloudflare
+    env:
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Package only the verified guide
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir public
+          cp ../../docs/index.html public/
+          npx --no-install cf deploy public --dry-run
+      - name: Check that this commit is still at the tip of main
+        run: |
+          head=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "Refusing to replace a newer commit on main."
+            exit 1
+          fi
+      - name: Publish the checked build
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --no-install cf deploy --prebuilt --message "main $GITHUB_SHA"
+      - name: Verify the live HTML against this commit
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 15 "https://connoisseurship.newton-carter.workers.dev/?commit=$GITHUB_SHA" -o "$RUNNER_TEMP/live.html" &&
+               cmp -s ../../docs/index.html "$RUNNER_TEMP/live.html"; then
+              echo "Live guide matches $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The live guide does not match docs/index.html"
+          exit 1
