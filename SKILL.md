@@ -1,6 +1,6 @@
 ---
 name: removing-ai-slop
-description: Master knowledge library for removing AI slop from games, UI, UX, design, brand, content, writing, and code. Use when building, auditing, or rewriting any of those, or when a draft, page, screen, post, or diff reads generic, templated, or unchosen.
+description: Remove AI slop and templated defaults from games, UI, UX, design, brand, content, writing, code, and skills themselves. Use whenever building, auditing, scoring, or rewriting a page, screen, dashboard, landing page, game HUD, store page, dialogue, post, email, proposal, README, or diff that reads generic, AI-written, templated, or unchosen, even if user does not say slop. Do NOT use for file conversion, deployment, translation, or factual lookup with no craft judgment.
 ---
 
 # Removing AI slop: master library
@@ -22,6 +22,7 @@ This library deduplicates the six single-topic skills (`anti-slop-ui`, `anti-slo
 | Marketing pages, articles, FAQs, social posts | [chapters/content.md](chapters/content.md) | Direct answer, original element, one CTA |
 | Prose, email, docs, essays, scripts | [chapters/writing.md](chapters/writing.md) | Claim first, plain verbs, read aloud |
 | Diffs, comments, abstractions, tests, PR text | [chapters/code.md](chapters/code.md) | Does it need to exist, delete first |
+| Building or evaluating a skill, comparing Anthropic/OpenAI/Gemini/Microsoft skill libraries | [chapters/labs.md](chapters/labs.md) | Frontmatter router, progressive disclosure, evals |
 
 Mixed work reads two chapters, no more. A landing page is [design](chapters/design.md) plus [content](chapters/content.md), with [brand](chapters/brand.md) for proof. A game store page is [games](chapters/games.md) plus [content](chapters/content.md). A dashboard is [ui](chapters/ui.md) plus [ux](chapters/ux.md). A PR description is [code](chapters/code.md) plus [writing](chapters/writing.md).
 
