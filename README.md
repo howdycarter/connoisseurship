@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/connoisseurship-logo.svg" width="680" alt="Connoisseurship, removing AI slop through taste"></p>
+<p align="center"><img src="assets/connoisseurship-logo.svg" width="680" alt="Connoisseurship, removing AI slop through discernment"></p>
 
-Removing AI slop through taste. A knowledge library, a corpus, and a linter.
+Removing AI slop through discernment. A knowledge library, a corpus, and a linter.
 
 Generated work fails in a specific way. It samples the median. Purple gradient, Inter, three identical cards. Delve, tapestry, it is not X, it is Y. A game menu that looks like a SaaS dashboard. The fix is not a ban list. A ban list only moves the default. The fix is discernment: a positive direction, named before generation, checked after.
 
@@ -11,7 +11,7 @@ Generated work fails in a specific way. It samples the median. Purple gradient, 
 - `corpus/` Source posts from X, paraphrased with verbatim status URLs. Batch 1 and batch 2 by topic. Counts and provenance limits are stated in each file. Snippet-grade entries are labeled reported and unchecked.
 - `tools/slopgate.py` A deterministic linter. 76 rules across writing, content, code, UI, games, and artifacts. Scoring out of 100, per-rule caps, cluster detection, fix suggestion on every finding, text, JSON, and SARIF output, exit codes for CI. Python standard library only, no network, no model.
 - `tools/REVERSE-ENGINEERING.md` What existing anti-slop repos do, their licenses, and what this builds on top.
-- `assets/` The label. Fine wine, because taste is the whole point.
+- `assets/` The whiskey label in SVG and PNG.
 
 ## The five tests
 
