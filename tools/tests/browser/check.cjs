@@ -336,6 +336,12 @@ async function journey(browser, width, height, javaScriptEnabled) {
     for (const host of ["claude", "gemini", "copilot", "codex"]) {
       await find("#host").selectOption(host);
       assert.equal(await find("#client").innerText(), host);
+      const preview = find(".command pre[aria-live] code");
+      assert.equal(await preview.textContent(),
+        "python tools/install_skill.py " + host + " --project ../my-project --dry-run");
+      assert.ok(await preview.locator("span").evaluateAll(parts => parts.length === 3 && parts.every(part =>
+        part.getBoundingClientRect().height <= Math.ceil(parseFloat(getComputedStyle(part).lineHeight)))),
+        "keep install options together");
     }
     for (const command of await find(".command").all()) {
       await click(command.locator("button"));

@@ -197,10 +197,9 @@ dt { color: var(--brown); font-weight: 600; }
 .lap-preview td { text-align: center; font-size: 1.15rem; font-variant-numeric: proportional-nums; }
 #example-split-times dd:last-of-type td { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* Keep the field steady when a search narrows to zero matches. */
+/* Let short result lists end at the same gutter as the full index. */
 #rules, #chapters { border-top: 2px solid var(--ink); }
 #rules { padding-block: 3rem; scroll-margin-top: 0; }
-#rules:has([type=reset]:not([hidden])) { min-height: 75vh; min-height: 75svh; }
 #rules .lead { margin: .72rem 0 1.15rem; }
 .search-tools {
   position: sticky;
@@ -353,6 +352,7 @@ dt { color: var(--brown); font-weight: 600; }
 }
 .command .quiet { color: var(--ivory); font-size: 1rem; }
 .commands pre { padding: 1rem; color: var(--sheet); background: #28221b; }
+.command code span { display: inline-block; max-width: 100%; vertical-align: top; }
 .commands label { margin-right: .7rem; }
 .commands select { color: var(--ink); background: var(--ivory); margin-top: 1rem; }
 footer .wrap { padding-block: 2.5rem; gap: 1.5rem; }
@@ -4734,7 +4734,7 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
           </div>
           <div class="command">
             <div>Game listing · 49/100<button class="quiet" type="button" hidden>Copy</button></div>
-            <pre><code>python tools/slopgate.py --profile games tools/tests/fixtures/slop-game.md</code></pre>
+            <pre><code>python tools/slopgate.py <span>--profile games</span> <span>tools/tests/fixtures/<wbr>slop-game.md</span></code></pre>
           </div>
           <h3>Preview a skill install</h3>
           <p>Replace <code>../my-project</code> with an existing project path. This preview lists the files it would install.</p>
@@ -4747,7 +4747,7 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
           </select>
           <div class="command">
             <div>Preview only<button class="quiet" type="button" hidden>Copy</button></div>
-            <pre aria-live="polite"><code>python tools/install_skill.py <span id="client">codex</span> --project ../my-project --dry-run</code></pre>
+            <pre aria-live="polite"><code>python tools/install_skill.py <span id="client">codex</span> <span>--project ../my-project</span> <span>--dry-run</span></code></pre>
           </div>
           <a href="https://github.com/howdycarter/connoisseurship/blob/main/docs/INSTALL.md">Install the skill in your editor</a>
         </div>

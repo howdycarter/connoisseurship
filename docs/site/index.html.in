@@ -127,7 +127,7 @@
           </div>
           <div class="command">
             <div>Game listing · $game_score/100<button class="quiet" type="button" hidden>Copy</button></div>
-            <pre><code>python tools/slopgate.py --profile games tools/tests/fixtures/slop-game.md</code></pre>
+            <pre><code>python tools/slopgate.py <span>--profile games</span> <span>tools/tests/fixtures/<wbr>slop-game.md</span></code></pre>
           </div>
           <h3>Preview a skill install</h3>
           <p>Replace <code>../my-project</code> with an existing project path. This preview lists the files it would install.</p>
@@ -140,7 +140,7 @@
           </select>
           <div class="command">
             <div>Preview only<button class="quiet" type="button" hidden>Copy</button></div>
-            <pre aria-live="polite"><code>python tools/install_skill.py <span id="client">codex</span> --project ../my-project --dry-run</code></pre>
+            <pre aria-live="polite"><code>python tools/install_skill.py <span id="client">codex</span> <span>--project ../my-project</span> <span>--dry-run</span></code></pre>
           </div>
           <a href="$repo/docs/INSTALL.md">Install the skill in your editor</a>
         </div>
