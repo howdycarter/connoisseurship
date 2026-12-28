@@ -21,6 +21,7 @@ Start with [agent instructions](AGENTS.md) and the [skill](SKILL.md). The [index
 
 - [Slopgate](tools/slopgate.py) scans for 76 rules. Use `--profile games` for game copy.
 - [Grader](tools/grade.py) builds a bundle from one scan.
+- [Visual grading](docs/VISUAL.md) compares local screenshots on desktop and mobile.
 - [Evaluation cases](evals/evals.json) cover skill routing and output quality.
 
 ## Guides

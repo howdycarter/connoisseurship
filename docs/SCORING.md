@@ -1,5 +1,7 @@
 # How the score works
 
+This page covers source grading. [Visual grading](VISUAL.md) reports screenshot checks, design reviews and pairwise similarity separately.
+
 Slopgate starts each file at 100. Each matched rule deducts its weight times the smaller of its hit count and cap. The file score cannot fall below zero. The overall score is the arithmetic mean of the file scores, rounded to the nearest integer with exact halves going to the even integer.
 
 ```text

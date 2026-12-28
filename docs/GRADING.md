@@ -1,5 +1,7 @@
 # Grade a draft
 
+For rendered pages, see [visual grading](VISUAL.md). Run `tools/grade.py` with `--visual` and local screenshots to compare layouts. The default source grade reads files or markup and does not evaluate the rendered design.
+
 Choose the smallest useful target. A scan of a store listing should include game copy checks. A directory of implementation notes usually needs a different profile. Start from the root of a checkout with Python 3.10 or newer. There are no packages to install.
 
 ```sh

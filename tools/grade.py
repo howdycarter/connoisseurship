@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grade one input snapshot. Local grading uses only the standard library."""
+"""Grade a source snapshot or compare a collection of local screenshots."""
 from __future__ import annotations
 
 import argparse
@@ -214,17 +214,36 @@ def main(argv=None):
     cli.add_argument("target", help="file, directory, - for stdin or public URL")
     cli.add_argument("--profile", default="auto", help="auto, built-in or project profile")
     cli.add_argument("--config", help="project configuration, default .slopgate.json")
-    cli.add_argument("--format", choices=("markdown", "json", "sarif"), default="markdown")
+    cli.add_argument("--visual", action="store_true", help="compare paired desktop and mobile screenshots")
+    cli.add_argument("--reviews", type=Path, help="screenshot grades with reviewer notes and image hashes")
+    cli.add_argument("--similarity-threshold", type=float, help="visual review threshold, default 76")
+    cli.add_argument("--format", choices=("markdown", "json", "sarif", "html", "rubric"), default="markdown")
     cli.add_argument("--out", type=Path, help="write the requested format here")
     cli.add_argument("--chart", type=Path, help="write a category chart as SVG")
     cli.add_argument("--badge", type=Path, help="write badge JSON")
-    cli.add_argument("--bundle", type=Path, help="write all five reports to a directory")
+    cli.add_argument("--bundle", type=Path, help="write all reports for this mode to a directory")
     cli.add_argument("--min-score", type=int, default=80, help="0 for advisory, default 80")
     args = cli.parse_args(argv)
     if not 0 <= args.min_score <= 100:
         cli.error("--min-score must be between 0 and 100")
     if args.bundle and (args.out or args.chart or args.badge):
         cli.error("--bundle replaces --out, --chart and --badge")
+    if args.visual:
+        if args.config or args.profile != "auto" or args.target == "-" or re.match(r"^https?://", args.target, re.I):
+            cli.error("visual mode uses a local screenshot folder or manifest without source profiles")
+        try:
+            if __package__:
+                from . import visual
+            else:
+                import visual
+        except ImportError as exc:
+            cli.error(f"Install visual dependencies with pip install -r tools/requirements-visual.txt ({exc})")
+        try:
+            return visual.run(args, engine.grade_letter)
+        except (ValueError, OSError, KeyError, TypeError, AttributeError, RuntimeError) as exc:
+            cli.error(str(exc))
+    if args.format in ("html", "rubric") or args.reviews or args.similarity_threshold is not None:
+        cli.error("visual report options require --visual")
 
     try:
         outputs = {fmt: args.bundle / name for fmt, name in BUNDLE.items()} if args.bundle else {

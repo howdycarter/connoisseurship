@@ -93,7 +93,7 @@
       "id": "design",
       "path": "chapters/design.md",
       "title": "Design: removing AI slop",
-      "lines": 157,
+      "lines": 159,
       "sections": [
         "Core diagnosis",
         "Typography",
@@ -243,6 +243,22 @@
         "sarif",
         "badge",
         "chart"
+      ]
+    },
+    {
+      "id": "visual-grading",
+      "path": "tools/grade.py",
+      "guide": "docs/VISUAL.md",
+      "dependencies": "tools/requirements-visual.txt",
+      "commands": [
+        "python tools/grade.py captures --visual --bundle review --min-score 0",
+        "python tools/grade.py captures --visual --format rubric --out notes.json"
+      ],
+      "outputs": [
+        "html",
+        "markdown",
+        "json",
+        "rubric"
       ]
     },
     {

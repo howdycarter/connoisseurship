@@ -6,6 +6,8 @@ See also: [ui](ui.md), [ux](ux.md), [brand](brand.md), [games](games.md) for gam
 
 ## Core diagnosis
 
+When comparing rendered sites, use the [screenshot grader](../docs/VISUAL.md). Review opening screens and complete pages at both widths. Check the closest pairs with logos covered and record which design decision would make the two businesses easier to tell apart.
+
 - Slop is not "made with AI." It is design where no one made a decision, so each choice falls to the statistical average of training data. Anthropic calls this distributional convergence: unguided models sample safe, inoffensive choices that dominate the web. The canonical result is Inter, a purple gradient on white, and little or generic motion.
 - One tell proves nothing. Clusters prove it: five defaults on one page (indigo button + eyebrow labels + identical cards + emoji headings + pulsing badge + hype copy) means nobody chose.
 - Four root causes recur across sources: no hierarchy (everything same weight), no specificity (generic copy/visuals, no numbers/names), no restraint (gradient + glass + neon + emoji + 3D + animation at once), no opinion (could belong to any company).

@@ -15,7 +15,7 @@ Send the second draft. It gives the team a time to compare and a delay to explai
 
 ## Try it in a minute
 
-Use Python 3.10 or newer. Local scans need no packages, network or model.
+Use Python 3.10 or newer. Local source scans need no packages, network or model.
 
 ```sh
 git clone https://github.com/howdycarter/connoisseurship.git
@@ -27,6 +27,17 @@ python tools/grade.py tools/tests/fixtures/slop-game.md --profile games --min-sc
 The first file scores 100. The game listing scores 49. Look for G007 on the promise of “hundreds of hours.” Replace the promise with a moment a player can actually see in the build. Zero as the minimum lets you read the full report without failing the command.
 
 For the **interactive field guide**, open [docs/index.html](docs/index.html) in your local browser. It works offline. On GitHub that link shows the source. Pick a discipline, compare drafts, or search 76 rules for a match and a legitimate exception. Rebuild with `python tools/build_docs.py`.
+
+## Compare website screenshots
+
+Give each site a folder with `desktop.jpg` and `mobile.jpg`. Capture the full page at the same device widths for every site.
+
+```sh
+python -m pip install -r tools/requirements-visual.txt
+python tools/grade.py captures --visual --bundle review --min-score 0
+```
+
+Open `review/index.html` to compare the closest layouts at both widths. The [visual grading guide](docs/VISUAL.md) explains how to record a separate design critique for each screen and why a related design can appear far down the similarity list.
 
 ## Bring it to your project
 

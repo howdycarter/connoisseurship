@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Website design review</title>
+<style>
+:root {
+  --paper: #f7f5ed;
+  --ink: #25231e;
+  --muted: #625e53;
+  --rule: #c3bfb1;
+  --mat: #eae7dc;
+  --mark: #802b27;
+  --serif: Georgia, 'Times New Roman', serif;
+  --gap: clamp(14px,2vw,32px);
+  --inset: clamp(14px,2.6vw,48px);
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+body:has(dialog[open]) {overflow:hidden}
+main,header {max-width:1920px;margin:auto;padding-inline:var(--inset)}
+main {padding-bottom:48px}
+h1,h2,h3,p,figure,dl,dd {margin:0}
+h1,h2,h3 {font:normal 24px/1.15 var(--serif)}
+h1 {font-size:36px;letter-spacing:-.035em}
+h2 {font-size:28px}
+h3 {margin-bottom:8px}
+p {max-width:72ch;overflow-wrap:anywhere}
+p+p {margin-top:12px}
+button,select,input {font:inherit;color:inherit;border:0;margin:0;border-radius:0;background:transparent}
+select,button,a,summary {cursor:pointer}
+button,select,input[type=search],.sync {min-height:38px;padding:5px 12px;font-size:14px}
+button,.sync {font-weight:600}
+button:disabled {opacity:.38;cursor:default}
+:focus-visible,.picker:focus-within {outline:3px solid var(--mark);outline-offset:2px}
+a,.link {text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;color:inherit}
+a:hover,.link:hover {color:var(--mark)}
+.link {padding-inline:0}
+header,nav,.bar,.browse,.switch,.sync,.tools,.pickline,.dialog-head,.fields,.pager,.verdict,.summary,.match {
+  display:flex;align-items:center
+}
+header {justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:20px}
+nav {gap:var(--gap)}
+nav button {padding:12px 0;border-bottom:3px solid transparent;font-size:16px}
+nav button[aria-pressed=true] {border-color:var(--mark);color:var(--mark)}
+nav span {margin-left:5px;font-weight:400;font-size:14px}
+nav button:hover,.browse button:hover:not(:disabled),.pager button:hover:not(:disabled) {color:var(--mark)}
+.bar {padding:12px 0;gap:12px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--ink)}
+.browse,.tools {gap:12px}
+.browse {font-size:14px}
+.browse button,.pager button {padding:0;width:38px;font-size:24px;font-weight:400;line-height:1}
+.browse .index {font-size:14px;width:auto;padding:0 14px;border:1px solid var(--ink);font-weight:600}
+.browse .index:hover {background:var(--mat)}
+.tools {flex-wrap:wrap;margin-left:auto}
+#flagged {color:var(--mark);margin-inline:4px}
+.switch,select,input[type=search] {border:1px solid var(--rule)}
+.switch button {margin:-1px 0}
+.switch button:first-child {margin-left:-1px}
+.switch button:last-child {margin-right:-1px}
+.switch button:hover:not([aria-pressed=true]),.match:hover,.result:hover {background:var(--mat)}
+.switch button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+.sync {gap:8px;padding-inline:0;cursor:pointer}
+.sync input {width:16px;height:16px;accent-color:var(--ink);cursor:pointer}
+.verdict {gap:var(--gap);border-block:1px solid var(--rule);padding:14px 0}
+.verdict h2 {color:var(--mark);font-size:24px}
+.verdict small,.kicker,.muted,dt,.no-match,.missing {font-size:14px;color:var(--muted)}
+.verdict .opinion {flex:1;max-width:none}
+.summary {gap:16px;margin-left:auto;padding-left:var(--gap);border-left:1px solid var(--rule)}
+.summary small {white-space:nowrap}
+.summary div {display:grid;justify-items:end}
+.summary b {font:normal 24px var(--serif)}
+.panes,.notes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.panes:not(.single) figure {display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+.panes:not(.single) .viewport {align-self:start}
+.panes.mobile:not(.single) {max-width:980px;margin:auto}
+.pickline {gap:12px;padding:14px 0;justify-content:space-between}
+.picker {flex:1;position:relative;min-width:0;display:flex;align-items:center;gap:10px}
+.picker .name {font:normal 24px/1.16 var(--serif);overflow-wrap:anywhere;letter-spacing:-.02em}
+.picker::after {content:"";flex:none;width:7px;height:7px;transform:rotate(45deg);border:solid var(--muted);border-width:0 1.5px 1.5px 0;margin:0 4px 4px 0}
+.picker:hover .name {color:var(--mark)}
+.picker select {position:absolute;inset:0;width:100%;height:100%;opacity:0;min-height:0}
+.pickline a,.pickline button {font-size:14px;white-space:nowrap}
+.pickline a {padding-block:8px}
+.viewport {overflow:auto;max-height:72vh;background:var(--mat);position:relative;scrollbar-color:var(--muted) var(--mat)}
+.viewport:focus-visible {outline-offset:1px}
+.crop {margin:auto;overflow:hidden;max-width:none}
+.crop img {display:block;width:100%;height:auto}
+.missing {min-height:200px;padding:32px}
+.notes {margin-top:22px;padding-top:18px;border-top:1px solid var(--ink)}
+.critique {padding-top:16px}
+.assessment {display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.letter {font:normal 64px/.95 var(--serif);color:var(--mark)}
+.assessment h2 {margin-bottom:4px}
+.critique section,.critique details {margin-top:24px}
+.scores {width:100%;border-collapse:collapse;font-size:14px}
+th,td {font-weight:400;text-align:right;padding:7px 0 7px 10px;border-bottom:1px solid var(--rule)}
+th:first-child {text-align:left;padding-left:0}
+thead th {color:var(--muted)}
+tbody tr:last-child>* {font-weight:600}
+.rating {display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin-top:12px;font-size:14px}
+.rating dt,.rating dd {padding-bottom:5px;border-bottom:1px solid var(--rule)}
+.rating dt {color:var(--ink)}
+.match {width:100%;text-align:left;gap:14px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.match .status {margin-left:auto;font-weight:400;color:var(--muted)}
+.match .value {min-width:4ch;text-align:right}
+.match .other {overflow-wrap:anywhere}
+details {font-size:14px}
+details p {margin-top:10px}
+details ul {padding-left:18px}
+summary {font-weight:600}
+dialog {color:var(--ink);background:var(--paper);padding:0;border:1px solid var(--ink);width:min(850px,96vw);max-height:90vh;max-height:90dvh}
+dialog[open] {display:flex;flex-direction:column}
+dialog::backdrop {background:rgb(31 29 22 / .45)}
+.dialog-head,.fields,.pager {padding:14px var(--gap);gap:12px;justify-content:space-between}
+.dialog-head {border-bottom:1px solid var(--ink)}
+.fields {flex-wrap:wrap}
+.fields input {flex:1;min-width:14ch}
+.fields select {max-width:100%}
+.rows {overflow:auto;min-height:0;padding-inline:var(--gap);overscroll-behavior:contain}
+.result {display:grid;width:100%;grid-template-columns:1fr 1fr 12ch 8ch;gap:12px;align-items:center;text-align:left;padding:10px 4px;border-top:1px solid var(--rule)}
+.result.site {grid-template-columns:1fr 18ch 8ch}
+.result span {overflow-wrap:anywhere}
+.result .muted,.result b {text-align:right}
+.result .muted {font-weight:400}
+.result[aria-current=true] {color:var(--mark);background:var(--mat)}
+.result:focus-visible {outline-offset:-3px}
+.no-match {padding:24px 0}
+.pager {border-top:1px solid var(--rule);font-size:14px}
+.pager button:first-of-type {margin-left:auto}
+#guide {width:min(650px,96vw)}
+#guide .rows {padding-block:20px}
+#guide h3:not(:first-child) {margin-top:20px}
+@media(min-width:961px){
+  .single {grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr)}
+  .single.mobile {grid-template-columns:minmax(375px, .9fr) 1.1fr}
+  .single .viewport {max-height:80vh}
+}
+@media(max-width:1060px){
+  .tools {gap:8px}
+  .browse {gap:4px}
+  .bar {column-gap:8px}
+  .tools button,.browse .index {padding-inline:8px}
+}
+@media(max-width:960px){
+  header {padding-top:14px}
+  h1 {font-size:28px}
+  .tools {flex-basis:100%;justify-content:space-between}
+  .pickline {gap:8px;flex-wrap:wrap}
+  .picker {flex-basis:100%}
+  .picker .name {font-size:20px}
+  .panes.single {grid-template-columns:minmax(0,1fr)}
+  .single .picker {flex-basis:60%}
+  .critique {padding-top:0}
+  .summary {gap:10px}
+  .verdict {flex-wrap:wrap}
+  .verdict .opinion {order:3;flex-basis:100%}
+}
+@media(max-width:700px){
+  header {gap:4px}
+  nav,.browse {width:100%;justify-content:space-between}
+  nav button {font-size:14px;padding-block:8px}
+  .bar {gap:8px;padding:8px 0}
+  .browse .index {margin-right:auto}
+  .tools {width:100%;justify-content:space-between;gap:8px 4px}
+  .tools button,.tools select {padding-inline:9px}
+  .notes {grid-template-columns:minmax(0,1fr);gap:20px;margin-top:14px}
+  .verdict {padding:10px 0;gap:8px}
+  .verdict .opinion {font-size:14px}
+  .summary {border:0;padding:0}
+  .summary b {font-size:20px}
+  .verdict small,.pickline .muted {font-size:13px}
+  .pickline {padding:10px 0 4px;gap:0 8px}
+  .picker {gap:6px;align-items:baseline}
+  .picker .name {font-size:18px}
+  .pickline .link,.pickline a {font-size:13px}
+  .panes {gap:10px}
+  .panes:not(.single) .pickline {display:grid;grid-template-columns:1fr auto;align-content:space-between}
+  .panes:not(.single) .picker {grid-column:1/-1}
+  .panes:not(.single) .link {text-align:left}
+  .fields {gap:8px;padding-block:10px}
+  .fields input {flex-basis:100%}
+  .fields select {width:100%}
+  .result {grid-template-columns:1fr auto;gap:4px 8px}
+  .result span:nth-child(2) {grid-row:2}
+  .result.site {grid-template-columns:1fr auto}
+  .result.site span:first-child {grid-row:span 2}
+  .dialog-head h2 {font-size:24px}
+  .pager,.dialog-head {padding-block:8px}
+  .site .muted {grid-row:1}
+  .single .viewport {max-height:60vh}
+}
+@media(max-width:500px){
+  .bar {display:grid;grid-template-columns:1fr 1fr}
+  .browse {grid-column:1/-1;padding-right:106px;gap:1px}
+  .browse button:not(.index) {width:32px}
+  .tools {display:contents}
+  .switch {justify-self:start}
+  .switch+.switch,.sync {justify-self:end}
+  .tools #zoom {grid-row:1;grid-column:2;justify-self:end;width:100px}
+  .browse {grid-row:1}
+  .sync {grid-row:3;grid-column:2}
+  #flagged {grid-row:3;grid-column:1;justify-self:start;margin:0;padding-block:0}
+  #flagged[hidden]+.tools .sync {grid-column:1;justify-self:start}
+  .summary {gap:8px}
+  .summary small {font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <nav aria-label="Report">
+    <button id="compare">Compare <span></span></button>
+    <button id="grades">Grades <span></span></button>
+    <button id="help">Scoring guide</button>
+  </nav>
+</header>
+<main>
+  <div class="bar">
+    <div class="browse">
+      <button class="index" id="browse" aria-haspopup="dialog"></button>
+      <button id="prev" aria-label="Previous" title="Previous (left arrow)">‹</button>
+      <span id="position"></span>
+      <button id="next" aria-label="Next" title="Next (right arrow)">›</button>
+    </div>
+    <button class="link" id="flagged" hidden></button>
+    <div class="tools">
+      <div class="switch" role="group" aria-label="Screen">
+        <button id="desktop">Desktop</button>
+        <button id="mobile">Mobile</button>
+      </div>
+      <div class="switch" role="group" aria-label="Page area">
+        <button id="opening">Opening</button>
+        <button id="full">Full page</button>
+      </div>
+      <select id="zoom" aria-label="Zoom">
+        <option value="1">Fit view</option><option value="1.25">125%</option>
+        <option value="1.5">150%</option><option value="2">200%</option>
+        <option value="3">300%</option><option value="4">400%</option>
+        <option value="native">Actual size</option>
+      </select>
+      <label class="sync"><input type="checkbox" id="sync" checked> Sync scroll</label>
+    </div>
+  </div>
+  <div id="review"></div>
+  <p class="missing" id="error" hidden></p>
+  <noscript>Enable JavaScript to compare the screenshots included in this report.</noscript>
+</main>
+<dialog id="directory" aria-labelledby="index-title">
+  <div class="dialog-head">
+    <h2 id="index-title"></h2>
+    <button class="link" data-dismiss>Close</button>
+  </div>
+  <div class="fields">
+    <input id="query" type="search" aria-label="Search by name or ID" placeholder="Search by name or ID" autocomplete="off">
+    <select id="order" aria-label="Filter or sort"></select>
+    <button class="link" id="reset">Reset</button>
+  </div>
+  <div class="rows" id="results"></div>
+  <div class="pager">
+    <span id="count" role="status"></span>
+    <button id="back" aria-label="Previous results">‹</button>
+    <button id="forward" aria-label="More results">›</button>
+  </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="dialog-head">
+    <h2 id="guide-title">Scoring guide</h2>
+    <button class="link" data-dismiss>Close</button>
+  </div>
+  <div class="rows">
+    <h3>Similarity</h3>
+    <p>Higher numbers mean the screenshots look more alike. The index runs from 0 to 100. It measures visual resemblance and cannot tell you the probability of a shared template.</p>
+    <p id="threshold"></p>
+    <p id="pair-guide">The pair index puts <b>Revise</b> first, then <b>Watch</b>, unreviewed pairs and <b>Distinct</b>. Within each group the closest matches appear first. The higher of the desktop and mobile indices determines the order.</p>
+    <h3>Individual grades</h3>
+    <p id="grades-guide">The reviewer scores hierarchy, typography, spacing, imagery and identity from 1 to 5 for each screen. The total out of 25 is multiplied by four. A higher grade means a stronger design.</p>
+    <p>When no reviewer has graded a screen, the report labels the result as an automated estimate. Screenshots show the visible design only. They cannot establish whether a site works.</p>
+    <p id="byline"></p>
+    <h3>Navigation</h3>
+    <p>Choose either name above a screenshot to replace that site. Use the left and right arrows to step through your selection, or press / to search. Sync scroll aligns relative positions even when pages differ in length.</p>
+  </div>
+</dialog>
+<script type="application/json" id="payload">__VISUAL_DATA__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const number = n => n.toLocaleString('en-US');
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+};
+const action = (label, run, cls='link') => {
+  const button = el('button', cls, label);
+  button.onclick = run;
+  return button;
+};
+const status = {revise:'Revise', watch:'Watch', distinct:'Distinct'};
+const order = {revise:0, watch:1, distinct:3};
+const priority = p => order[p.review?.verdict] ?? 2;
+const closest = (a,b) => b.score - a.score;
+const byVerdict = (a,b) => priority(a)-priority(b) || closest(a,b);
+const byName = (a,b) => a.name.localeCompare(b.name);
+const normalized = s => s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
+const description = s => s.id + '  ' + s.name;
+const pageSize = 30;
+
+function start(data) {
+  const {sites,pairs,threshold} = data;
+  if (!sites.length) throw Error('No screenshots');
+  const lookup = new Map(sites.map(s=>[s.id,s]));
+  const alpha = [...sites].sort(byName);
+  const related = s => pairs.filter(p=>p.a===s.id || p.b===s.id);
+  const findPair = (a,b) => pairs.find(p=>(p.a===a && p.b===b) || (p.a===b && p.b===a));
+  const label = p => status[p.review?.verdict] || (p.score>=threshold?'Suggested':'Unreviewed');
+  const catalog = new Map();
+  for (const s of sites) catalog.set(s,normalized(description(s)));
+  for (const p of pairs) catalog.set(p,catalog.get(lookup.get(p.a))+' '+catalog.get(lookup.get(p.b)));
+  const nearest = new Map(sites.map(s=>[s,related(s).sort(closest)]));
+  const index = {
+    compare:{items:[...pairs].sort(byVerdict),query:'',sort:'priority'},
+    grades:{items:[],query:'',sort:'weakest'}
+  };
+  const hash = new URLSearchParams(location.hash.slice(1));
+  let pair = findPair(hash.get('a'),hash.get('b')) || index.compare.items[0];
+  let left = pair?.b===hash.get('a') ? pair.b : pair?.a;
+  let mode = (!pair || lookup.has(hash.get('site'))) ? 'grades' : 'compare';
+  let device = hash.get('device')==='mobile' || (!hash.has('device') && pair?.mobile.score > pair?.desktop.score) ? 'mobile' : 'desktop';
+  let area = hash.get('view')==='full'?'full':'opening';
+  let site = lookup.get(hash.get('site')) || [...sites].sort(weakest)[0];
+  let page=0, candidates=[];
+  const comparing = () => mode==='compare';
+  const current = () => comparing()?pair:site;
+  const active = () => index[mode];
+  const screen = () => device==='desktop'?'Desktop':'Mobile';
+  const otherId = (p,id) => p.a===id?p.b:p.a;
+  const hasReviews = pairs.some(p=>p.review);
+  const countVerdict = key => pairs.filter(p=>p.review?.verdict===key).length;
+  const revise=countVerdict('revise'), watch=countVerdict('watch');
+  const flagged='Show '+number(revise)+' Revise, '+number(watch)+' Watch';
+  const displayTitle = data.title || 'Website design review';
+  document.title = $('title').textContent = displayTitle;
+  $('compare').querySelector('span').textContent = number(pairs.length);
+  $('grades').querySelector('span').textContent = number(sites.length);
+  $('compare').hidden = !pair;
+  $('sync').parentElement.hidden = !pair;
+  $('threshold').textContent = 'The report suggests checking pairs at '+threshold+' or higher. The reviewer can flag a pair at any score.';
+  $('pair-guide').hidden=!hasReviews;
+  $('grades-guide').hidden=!sites.some(s=>s.desktop.review || s.mobile.review);
+  $('byline').hidden=!data.reviewer;
+  if (data.reviewer) $('byline').textContent='Reviewer: '+data.reviewer;
+  $('help').onclick=()=>$('guide').showModal();
+  $('flagged').onclick=()=>{
+    const sort=active().sort==='flagged'?'priority':'flagged';
+    Object.assign(active(),{query:'',sort});
+    refresh(mode);
+    choose(active().items[0]);
+  };
+  for(const button of document.querySelectorAll('[data-dismiss]')) {
+    button.onclick=()=>button.closest('dialog').close();
+  }
+  function weakest(a,b) {return a[device].score-b[device].score || byName(a,b)}
+  function list(type,query,sort) {
+    const terms=normalized(query.trim()).split(/\s+/).filter(Boolean);
+    const matches=item=>terms.every(term=>catalog.get(item).includes(term));
+    if (type==='grades') {
+      const ranked = (a,b) => (nearest.get(b)[0]?.score||0) - (nearest.get(a)[0]?.score||0) || byName(a,b);
+      return sites.filter(matches).sort({weakest,strongest:(a,b)=>weakest(b,a),name:byName,nearest:ranked}[sort]);
+    }
+    const results=pairs.filter(matches);
+    if (sort==='flagged') return results.filter(p=>priority(p)<2).sort(byVerdict);
+    if (sort==='closest') return results.sort(closest);
+    if (sort==='suggested') return results.filter(p=>!p.review && p.score>=threshold).sort(closest);
+    if (sort!=='priority') return results.filter(p=>p.review?.verdict===sort).sort(closest);
+    return results.sort(byVerdict);
+  }
+  function refresh(type) {
+    const group=index[type];
+    group.items=list(type,group.query,group.sort);
+  }
+  refresh('grades');
+  function choose(item,side) {
+    if (comparing()) {
+      pair=item;
+      left=side || pair.a;
+    } else site=item;
+    if (!active().items.includes(item)) {
+      Object.assign(active(),{query:'',sort:comparing()?'priority':'weakest'});
+      refresh(mode);
+    }
+    render();
+    window.scrollTo(0,0);
+  }
+  function step(delta) {
+    const items=active().items;
+    const next=items[items.indexOf(current())+delta];
+    if (next) choose(next);
+  }
+  $('prev').onclick=()=>step(-1);
+  $('next').onclick=()=>step(1);
+  for(const id of ['compare','grades']) $(id).onclick=()=>{
+    if(mode===id) return;
+    mode=id;
+    render();
+  };
+  for(const id of ['desktop','mobile']) $(id).onclick=()=>{
+    if(device===id) return;
+    device=id;
+    refresh('grades');
+    render();
+  };
+  for(const id of ['opening','full']) $(id).onclick=()=>{
+    if(area===id) return;
+    area=id;
+    render();
+  };
+  document.addEventListener('keydown',e=>{
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input,select') || document.querySelector('dialog[open]')) return;
+    if (e.key==='/') {e.preventDefault(); directory()}
+    if (e.target.closest('.viewport')) return;
+    if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+      e.preventDefault();
+      step(e.key==='ArrowLeft'?-1:1);
+    }
+  });
+
+  function directory() {
+    $('index-title').textContent=comparing()?'Pair index':'Site index';
+    $('query').value=active().query;
+    const options=comparing()?
+      [['priority',hasReviews?'Review priority':'All pairs'],['closest','Most similar'],['flagged','Revise and watch'],
+       ...Object.entries(status).map(([key,name])=>[key,name+' ('+number(countVerdict(key))+')']),
+       ['suggested','Suggested for review']]:
+      [['weakest',screen()+' grade, lowest first'],['strongest',screen()+' grade, highest first'],['nearest','Closest matches'],['name','Name, A to Z']];
+    $('order').replaceChildren(...options.filter(([key])=>hasReviews || !(key in status) && key!=='closest' && key!=='flagged').map(([key,name])=>new Option(name,key)));
+    $('order').value=active().sort;
+    candidates=active().items;
+    page=Math.floor(candidates.indexOf(current())/pageSize);
+    $('directory').showModal();
+    showResults();
+    $('query').focus();
+    $('query').select();
+    $('results').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+  }
+  function search() {
+    page=0;
+    candidates=list(mode,$('query').value,$('order').value);
+    showResults();
+  }
+  function showResults() {
+    const start=page*pageSize;
+    const entries=candidates.slice(start,start+pageSize);
+    $('back').disabled=page===0;
+    $('forward').disabled=start+entries.length>=candidates.length;
+    $('count').textContent=!entries.length?'0 results':number(start+1)+'–'+number(start+entries.length)+' of '+number(candidates.length);
+    const rows=entries.map(item=>{
+      const button=action('',()=>{
+        Object.assign(active(),{query:$('query').value,sort:$('order').value,items:candidates});
+        $('directory').close();
+        choose(item);
+      },comparing()?'result':'result site');
+      if (item===current()) button.setAttribute('aria-current','true');
+      if (comparing()) {
+        button.append(el('span','',description(lookup.get(item.a))),el('span','',description(lookup.get(item.b))),
+          el('span','muted',label(item)),el('b','',item.score+' / 100'));
+      } else {
+        const v=item[device], best=nearest.get(item)[0];
+        const note=$('order').value==='nearest' && best ? 'Similarity '+best.score : screen()+(v.review?'':' estimate');
+        button.append(el('span','',description(item)),el('span','muted',note),el('b','',v.grade+'  '+v.score));
+      }
+      return button;
+    });
+    if (!rows.length) rows.push(el('p','no-match','No results for this selection. Try another name or reset the filters.'));
+    $('results').replaceChildren(...rows);
+    $('results').scrollTop=0;
+  }
+  $('browse').onclick=directory;
+  $('query').oninput=search;
+  $('query').onkeydown=e=>{
+    if(e.key==='Enter' && !e.isComposing) {
+      e.preventDefault();
+      $('results').querySelector('button')?.click();
+    }
+  };
+  $('order').onchange=search;
+  $('reset').onclick=()=>{
+    $('order').selectedIndex=0;
+    $('query').value='';
+    search();
+    $('query').focus();
+  };
+  $('back').onclick=()=>{page--;showResults()};
+  $('forward').onclick=()=>{page++;showResults()};
+
+  // Keep the two views aligned by position, even when page lengths differ.
+  let frames=[];
+  function position(view) {
+    return [view.scrollLeft/Math.max(1,view.scrollWidth-view.clientWidth),
+            view.scrollTop/Math.max(1,view.scrollHeight-view.clientHeight)];
+  }
+  const written = new WeakMap();
+  function move(view,[x,y]) {
+    view.scrollLeft=x*(view.scrollWidth-view.clientWidth);
+    view.scrollTop=y*(view.scrollHeight-view.clientHeight);
+    written.set(view,[view.scrollLeft,view.scrollTop]);
+  }
+  function sync(source) {
+    if (frames.length!==2 || !$('sync').checked) return;
+    const target=frames.find(f=>f.view!==source).view;
+    move(target,position(source));
+  }
+  $('sync').onchange=()=>sync(frames[0].view);
+  function sizeImages() {
+    for (const {view,crop,v} of frames) {
+      let width = device==='mobile'? Math.min(390,view.clientWidth):view.clientWidth;
+      if (area==='opening') width=Math.min(width,Math.floor(parseFloat(getComputedStyle(view).maxHeight)*v.width/v.fold));
+      const zoom=$('zoom').value;
+      const pixels=zoom==='native'?v.width:width*Number(zoom);
+      crop.style.width=pixels+'px';
+      crop.style.height=pixels*(area==='full'?v.height:Math.min(v.height,v.fold))/v.width+'px';
+    }
+  }
+  $('zoom').onchange=()=>{
+    const saved=frames.map(f=>position(f.view));
+    sizeImages();
+    frames.forEach(({view},i)=>move(view,saved[i]));
+  };
+  const resize = new ResizeObserver(sizeImages);
+
+  function figure(s,side) {
+    const v=s[device], opposite=pair && otherId(pair,s.id);
+    const frame=el('figure');
+    const line=el('figcaption','pickline');
+    const picker=el('label','picker');
+    const select=el('select');
+    select.setAttribute('aria-label',side?'Choose '+side+' site':'Choose site');
+    for (const option of alpha) {
+      if (!side || option.id!==opposite) select.add(new Option(description(option),option.id,false,option.id===s.id));
+    }
+    select.onchange=()=>{
+      if (side) choose(findPair(select.value,opposite),side==='left'?select.value:opposite);
+      else choose(lookup.get(select.value));
+      $(side || 'single').focus({preventScroll:true});
+    };
+    select.id=side || 'single';
+    picker.append(el('span','muted',s.id),el('span','name',s.name),select);
+    line.append(picker);
+    if (side) {
+      const grade=action((v.review?'':'Est. ')+v.grade+'  '+v.score,()=>{
+        mode='grades';
+        choose(s);
+        $('grades').focus({preventScroll:true});
+      });
+      grade.title=(v.review?'Reviewer grade':'Automated estimate')+' for '+s.name;
+      grade.setAttribute('aria-label',grade.title+', '+grade.textContent+'. See grading details');
+      line.append(grade);
+    }
+    const view=el('div','viewport');
+    view.tabIndex=0;
+    view.setAttribute('role','region');
+    view.setAttribute('aria-label',s.name+' '+screen()+' screenshot');
+    const crop=el('div','crop');
+    const image=el('img');
+    const original=el('a','','Full size');
+    original.target='_blank';
+    original.rel='noopener noreferrer';
+    original.setAttribute('aria-label','Full-size '+screen()+' image of '+s.name);
+    image.alt=s.name+', '+screen().toLowerCase()+' '+(area==='full'?'page':'opening');
+    const missing=()=>{
+      view.replaceChildren(el('p','missing','Screenshot unavailable. Keep the images folder beside this report.'));
+      original.remove();
+    };
+    // Accept only local raster files written under the report's images folder.
+    if (/^images\/[a-z0-9_.-]+\.(?:jpe?g|png|webp)$/i.test(v.path)) {
+      image.onerror=missing;
+      image.src=original.href=v.path;
+      line.append(original);
+      crop.append(image);
+      view.append(crop);
+    } else missing();
+    frame.append(line,view);
+    view.onscroll=()=>{
+      if (!view.isConnected) return;
+      const last=written.get(view);
+      if (last && view.scrollLeft===last[0] && view.scrollTop===last[1]) return;
+      written.delete(view);
+      sync(view);
+    };
+    frames.push({view,crop,v});
+    resize.observe(view);
+    return frame;
+  }
+  function introduction() {
+    const verdict=el('section','verdict');
+    const heading=el('div');
+    heading.append(el('small','',pair.review?'Reviewer verdict':'Automated screen'),el('h2','',label(pair)));
+    const strongest=pair.mobile.score>pair.desktop.score?'mobile':'desktop';
+    let reason=pair.review?.reason;
+    if (!reason) {
+      const exact=['desktop','mobile'].filter(d=>pair[d].exact);
+      reason=exact.length?'Identical screenshots on '+exact.join(' and ')+'.':
+        'The '+strongest+' layouts have the higher similarity index. '+(pair.score>=threshold?'Check whether the pages share the same structure.':'Both screens fall below the review threshold of '+threshold+'.');
+      if (pair.mobile.score===pair.desktop.score && !exact.length) reason='Both layouts have the same similarity index. This pair has no reviewer verdict.';
+    }
+    const summary=el('div','summary');
+    summary.append(el('small','','Similarity / 100'));
+    for(const d of ['desktop','mobile']) {
+      const item=el('div');
+      item.append(el('small','',d==='desktop'?'Desktop':'Mobile'),el('b','',pair[d].score));
+      summary.append(item);
+    }
+    verdict.append(heading,el('p','opinion',reason),summary);
+    return verdict;
+  }
+  function comparison() {
+    const notes=el('section','notes');
+    const change=el('div');
+    if (pair.review?.fix) {
+      change.append(el('h3','',pair.review.verdict==='distinct'?'What to keep':'Suggested change'),el('p','',pair.review.fix));
+      if (data.reviewer) change.append(el('p','muted',data.reviewer));
+    } else {
+      change.append(el('h3','','About this comparison'),el('p','','The index ranks visual similarity on a scale of 0 to 100. The comparison uses the higher of the two screen scores.'));
+    }
+    const measures=el('div');
+    const table=el('table','scores');
+    const head=el('thead'), header=el('tr'), body=el('tbody');
+    header.append(...['Similarity / 100','Desktop','Mobile'].map(t=>el('th','',t)));
+    head.append(header);
+    for(const [key,title] of Object.entries({opening:'Opening',full:'Full page',layout:'Layout',palette:'Palette',score:'Screen index'})) {
+      const row=el('tr');
+      row.append(el('th','',title),el('td','',pair.desktop[key]),el('td','',pair.mobile[key]));
+      body.append(row);
+    }
+    table.append(head,body);
+    measures.append(table);
+    notes.append(change,measures);
+    return notes;
+  }
+  function critique() {
+    const v=site[device];
+    const panel=el('aside','critique');
+    const headline=el('div','assessment');
+    const text=el('div');
+    text.append(el('h2','',screen()+'  '+v.score+' / 100'),el('p','muted',v.review?(data.reviewer || 'Reviewer grade'):'Automated estimate'));
+    headline.append(el('span','letter',v.grade),text);
+    panel.append(headline);
+    if (v.review) {
+      const notes=el('section');
+      for (const [title,copy] of [['Strength',v.review.strength],['Change',v.review.fix]]) {
+        const p=el('p');
+        p.append(el('b','',title+'. '),copy);
+        notes.append(p);
+      }
+      const ratings=el('dl','rating');
+      for (const [key,title] of Object.entries({hierarchy:'Hierarchy',type:'Typography',spacing:'Spacing',imagery:'Imagery',identity:'Identity'})) {
+        ratings.append(el('dt','',title),el('dd','',v.review[key]+' / 5'));
+      }
+      notes.append(ratings);
+      panel.append(notes);
+    }
+    if (v.flags.length) {
+      const details=el('details');
+      const list=el('ul');
+      for (const flag of v.flags) list.append(el('li','',flag));
+      details.append(el('summary','','Automated observations ('+v.flags.length+')'),list);
+      details.open=!v.review;
+      panel.append(details);
+    } else if (!v.review) {
+      panel.append(el('p','','The automated check raised no flags. This screen has no reviewer grade.'));
+    }
+    if (nearest.get(site).length) {
+      const section=el('section');
+      section.append(el('h3','','Closest '+device+' matches'));
+      const matches=[...nearest.get(site)].sort((a,b)=>b[device].score-a[device].score);
+      for (const item of matches.slice(0,5)) {
+        const other=lookup.get(otherId(item,site.id));
+        const button=action('',()=>{
+          mode='compare';
+          choose(item,site.id);
+          $('compare').focus({preventScroll:true});
+        },'match');
+        button.append(el('span','other',other.name),el('span','status',label(item)),el('b','value',item[device].score));
+        section.append(button);
+      }
+      panel.append(section);
+    }
+    return panel;
+  }
+  function render() {
+    resize.disconnect();
+    frames=[];
+    const items=active().items;
+    const pos=items.indexOf(current());
+    $('prev').disabled=pos===0;
+    $('next').disabled=pos===items.length-1;
+    $('position').textContent=number(pos+1)+' of '+number(items.length);
+    $('browse').textContent=comparing()?'Pair index':'Site index';
+    $('browse').title=items.length===(comparing()?pairs:sites).length?'Search or filter':'Change or reset filters';
+    $('flagged').hidden=!comparing() || !revise && !watch;
+    $('flagged').textContent=active().sort==='flagged'?'Show all pairs':flagged;
+    $('zoom').options[0].textContent=area==='opening'?'Fit view':'Fit width';
+    $('sync').parentElement.hidden=!comparing();
+    for (const id of ['compare','grades','desktop','mobile','opening','full']) {
+      $(id).setAttribute('aria-pressed',[mode,device,area].includes(id));
+    }
+    const panes=el('div','panes '+device);
+    const state=new URLSearchParams();
+    if (comparing()) {
+      const right=otherId(pair,left);
+      panes.append(figure(lookup.get(left),'left'),figure(lookup.get(right),'right'));
+      $('review').replaceChildren(introduction(),panes,comparison());
+      state.set('a',left);
+      state.set('b',right);
+    } else {
+      panes.classList.add('single');
+      panes.append(figure(site),critique());
+      $('review').replaceChildren(panes);
+      state.set('site',site.id);
+    }
+    sizeImages();
+    state.set('device',device);
+    state.set('view',area);
+    history.replaceState(null,'','#'+state);
+  }
+  render();
+}
+try {
+  start(JSON.parse($('payload').textContent));
+} catch (error) {
+  $('error').textContent='This report could not load. Regenerate it from the original screenshots.';
+  $('error').hidden=false;
+  console.error(error);
+}
+</script>
+</body>
+</html>
