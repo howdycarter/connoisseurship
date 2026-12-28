@@ -1,34 +1,42 @@
 # Connoisseurship
 
-> Removing AI slop through discernment. Knowledge library, X corpus, and slopgate linter. MIT licensed, public.
+> Review generic choices in writing, code, games and interfaces. Local scans run offline.
 
-Agents: start with AGENTS.md, then index.json, then SKILL.md. Route to one chapter, two for mixed work. Run swap, deletion, specificity, and cluster tests. Scan with tools/slopgate.py before and after rewriting. Delete first, add a specific fact only the author knows, re-scan.
+Start with [agent instructions](AGENTS.md) and the [skill](SKILL.md). The [index](index.json) contains the full rule map.
 
-## Agent entry
-- [AGENTS.md](AGENTS.md): how agents load and use this repo, workflow, output contract
-- [index.json](index.json): machine-readable map of chapters, routing, 76 rules, corpus, tools, evals
-- [SKILL.md](SKILL.md): skill router, four tests, removal workflow, pre-ship gate
-- [README.md](README.md): human overview
+## Choose a chapter
 
-## Chapters
-- [Foundations](chapters/foundations.md): Nielsen, Norman, Krug, Tufte, Rams, Gestalt, Fitts, Hick, Miller, WCAG, Material, HIG, Refactoring UI, Laws of UX mapped to rules and tests
-- [Games](chapters/games.md): art, HUD, levels, dialogue, quests, icons, store page, trailer
-- [UI](chapters/ui.md): components, icons, imagery, states, dashboards, landing composition
-- [UX](chapters/ux.md): flows, task hierarchy, friction, errors, mobile order, audit
-- [Design](chapters/design.md): typography, color, layout, surfaces, motion, second-wave defaults
-- [Brand](chapters/brand.md): identity, voice, proof, distinctiveness, offer naming
-- [Content](chapters/content.md): marketing pages, articles, FAQs, social posts
-- [Writing](chapters/writing.md): prose, email, docs, essays, scripts
-- [Code](chapters/code.md): diffs, comments, abstractions, tests, PR text
-- [Labs](chapters/labs.md): Anthropic, OpenAI, Gemini, Microsoft skill patterns reverse engineered
+- [writing](chapters/writing.md) for prose, email, scripts and documentation
+- [content](chapters/content.md) for articles, marketing and social posts
+- [brand](chapters/brand.md) for identity, naming and proof
+- [games](chapters/games.md) for gameplay, HUD, dialogue, levels and store pages
+- [design](chapters/design.md) for typography, color, composition and motion
+- [ui](chapters/ui.md) for components, icons, states and dashboards
+- [ux](chapters/ux.md) for flows, friction, errors and task order
+- [code](chapters/code.md) for diffs, tests, comments and abstractions
+- [labs](chapters/labs.md) for building or evaluating a skill
+- [foundations](chapters/foundations.md) for reason behind a design rule
 
-## Tools
-- [slopgate](tools/slopgate.py): deterministic linter, 76 rules, score out of 100, cluster detection, fix per finding, text, JSON, SARIF, CI exit codes
-- [Reverse engineering](tools/REVERSE-ENGINEERING.md): existing anti-slop repos, licenses, what this builds on top
-- [Evals](evals/evals.json): trigger and output eval cases
+## Run the tools
 
-## Corpus
-- [Corpus index](corpus/README-100.md): paraphrased X source posts with verbatim status URLs, 1,250 unique status IDs reported Dec 27, 2026, snippet-grade labeled reported and unchecked
+- [Slopgate](tools/slopgate.py) scans for 76 rules. Use `--profile games` for game copy.
+- [Grader](tools/grade.py) builds a bundle from one scan.
+- [Evaluation cases](evals/evals.json) cover skill routing and output quality.
 
-## License
-- [MIT](LICENSE)
+## Guides
+
+- [Skill installation](docs/INSTALL.md)
+- [Profiles and exceptions](docs/PROFILES.md)
+- [Grading](docs/GRADING.md)
+- [Scoring](docs/SCORING.md)
+- [GitHub Action](docs/ACTION.md)
+- [Annotation gallery](examples/README.md)
+- [Offline guide](docs/index.html)
+- [Benchmark](docs/BENCHMARK.md)
+- [Pilot results](evals/pilot/README.md)
+- [Source inventory](corpus/README.md)
+- [Reverse engineering notes](tools/REVERSE-ENGINEERING.md)
+
+## Sources
+
+The [registry](corpus/registry.json) records 1,250 distinct status IDs. Links alone cannot verify claims. [MIT license](LICENSE).

@@ -1,0 +1,70 @@
+name: Connoisseurship checks
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+          - os: windows-latest
+            python: "3.13"
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run the test suite
+        run: python -m unittest discover -s tools/tests -v
+      - name: Check generated files
+        if: runner.os == 'Linux'
+        run: |
+          python tools/build_corpus.py --check
+          python tools/build_index.py --check
+          python tools/build_docs.py --check
+          python tools/build_reports.py --check
+
+      - name: Verify the README meets the release minimum
+        uses: ./
+        with:
+          target: README.md
+          min-score: "90"
+      - name: Grade the game fixture in advisory mode
+        uses: ./
+        id: games
+        with:
+          target: tools/tests/fixtures/slop-game.md
+          profile: games
+      - name: Check the composite action outputs against the bundle
+        shell: python
+        env:
+          SCORE: ${{ steps.games.outputs.score }}
+          GRADE: ${{ steps.games.outputs.grade }}
+          PASSED: ${{ steps.games.outputs.passed }}
+          BUNDLE: ${{ steps.games.outputs.report-dir }}
+        run: |
+          import json, os
+          from pathlib import Path
+
+          bundle = Path(os.environ["BUNDLE"])
+          report = json.loads((bundle / "connoisseurship-report.json").read_text(encoding="utf-8"))
+          assert report["files_graded"] == 1
+          assert report["score"] == int(os.environ["SCORE"]) < 80
+          assert report["grade"] == os.environ["GRADE"]
+          assert os.environ["PASSED"] == "true"
+          assert any(f["category"] == "games" for f in report["files"][0]["findings"])

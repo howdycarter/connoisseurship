@@ -1,46 +1,26 @@
 # Connoisseurship
 
-## Removing AI slop, graded by taste
-
-| Wine label | |
+| Wine label | Result |
 |---|---|
-| Vintage | 2026 |
-| Target | `https://raw.githubusercontent.com/howdycarter/connoisseurship/main/README.md` |
-| Score | **98/100** |
+| Target | ` README.md ` |
+| Score | **100/100** |
 | Grade | **A** |
 | Files graded | 1 |
-| Flags | 1 total: 0 error, 1 warning, 0 advisory |
+| Profiles | ` auto ` |
+| Checked | writing, content, artifact |
+| Skipped | code, ui, games |
+| Flags | 0 total (0 errors, 0 warnings, 0 advisories) |
 
-| Confidence | low (single input) |
-| Band | Serve it |
+## Coverage
 
-## Score chart
+Local source. Scores reflect only the checks listed here.
 
-```
-writing  ###################-  97 A  weight 20%  flags 1
-ui       not graded
-ux       not graded
-games    not graded
-code     not graded
-content  #################### 100 A  weight 10%  flags 0
-brand    #################### 100 A  weight 10%  flags 0
-```
+Each row covers the files checked for that category. The overall grade uses each file once and includes the cluster deduction.
 
-## Top 5 moves
+| Category | Files | Score | Flags |
+|---|---:|---:|---:|
+| writing | 1 | 100 | 0 |
+| content | 1 | 100 | 0 |
+| artifact | 1 | 100 | 0 |
 
-### 1. W002 Stock AI vocabulary (warning, x1)
-- Score gain if fixed: +3 estimated
-- Effort: S (<30 min)
-- Locations: `https://raw.githubusercontent.com/howdycarter/connoisseurship/main/README.md:5`
-- Before: Generated work fails in a specific way. It samples the median. Purple gradient, Inter, three identical cards. Delve, tap
-- After: Replace with a plain verb or delete. Leverage becomes use.
-
-## Warning (1)
-*Off note. A connoisseur catches it.*
-
-- **W002 Stock AI vocabulary** `https://raw.githubusercontent.com/howdycarter/connoisseurship/main/README.md:5`
-  - Flag: Generated work fails in a specific way. It samples the median. Purple gradient, Inter, three identical cards. Delve, tap
-  - Fix: Replace with a plain verb or delete. Leverage becomes use.
-
----
-Connoisseurship grading. Chris Carter taste rules. One tell proves nothing. A cluster is the finding.
+No matches under the selected rules. Check the facts and try the swap test.

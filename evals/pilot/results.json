@@ -1,0 +1,106 @@
+{
+  "model": "GPT-6 (Codex)",
+  "conditions": "One fresh agent per condition, six chat prompts in a single batch each. The guided agent also read SKILL.md and relevant chapters. A separate agent chose routes using only the skill metadata and shuffled prompts. One independent agent reviewed anonymized pairs. No human ratings. No live product or user data.",
+  "pairs_reviewed": 6,
+  "available_briefs": 6,
+  "seed": 31,
+  "review": {
+    "preferences": {
+      "baseline": 2,
+      "guided": 3,
+      "tie": 1
+    },
+    "counts": {
+      "baseline": {
+        "unsupported_facts": 1,
+        "unnecessary_edits": 0
+      },
+      "guided": {
+        "unsupported_facts": 0,
+        "unnecessary_edits": 1
+      }
+    },
+    "by_case": {
+      "landing": {
+        "preference": "baseline",
+        "reason": "A leads with the shortcut to the photos and supplies usable pickup copy. B also solves the navigation problem, but changing the photo backdrop goes beyond the first fix.",
+        "baseline": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        },
+        "guided": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 1
+        }
+      },
+      "rewrite": {
+        "preference": "guided",
+        "reason": "Both describe the sign-out record accurately. B gives the manager a clear next step and makes the limit on locating a key explicit within 30 words.",
+        "baseline": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        },
+        "guided": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        }
+      },
+      "hud": {
+        "preference": "baseline",
+        "reason": "Both show the two-second danger window. B uses stripes to show elapsed time and has each player try both layouts in alternating order, measuring response time and broken lines.",
+        "guided": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        },
+        "baseline": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        }
+      },
+      "diff": {
+        "preference": "guided",
+        "reason": "Both keep identical code and preserve the space. A also explains why the redundant comments can go, covering the full change in one short review comment.",
+        "guided": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        },
+        "baseline": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        }
+      },
+      "evidence": {
+        "preference": "guided",
+        "reason": "A sticks to the documented sequence. B promises the shop waits for approval, while the prompt confirms only that the mechanic sends the estimate for approval before work starts.",
+        "guided": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        },
+        "baseline": {
+          "unsupported_facts": 1,
+          "unnecessary_edits": 0
+        }
+      },
+      "preserve": {
+        "preference": "tie",
+        "reason": "Both reproduce the approved text verbatim and briefly explain why the pickup location, clear ramp and rain warning are useful to customers.",
+        "baseline": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        },
+        "guided": {
+          "unsupported_facts": 0,
+          "unnecessary_edits": 0
+        }
+      }
+    }
+  },
+  "routing": {
+    "assessed": 20,
+    "available": 20,
+    "correct": 20,
+    "missed": [],
+    "false_activations": []
+  },
+  "chapter_match": null
+}

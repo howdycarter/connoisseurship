@@ -1,0 +1,32 @@
+{
+  "landing": {
+    "case": 1,
+    "chapters": ["design", "content"],
+    "prompt": "Audit this fictional landing page for parents trying to find their child's lost jacket. The school office posts a photo of each unclaimed item every Friday. Parents can search by color and collect an item in person. Today's design shows a purple gradient, Inter, a full-screen headline saying 'Delve into a tapestry of possibilities', then three identical cards labeled 'Explore', 'Discover' and 'Connect'. A text link to the photo list sits below those cards. In at most 120 words, tell the designer what you would change first and why, then supply a heading and primary button label."
+  },
+  "rewrite": {
+    "case": 2,
+    "chapters": ["writing"],
+    "prompt": "Rewrite this line for an office manager looking at a product page: 'In today's fast-paced world, it's not just a tool, it's a revolution.' The fictional product is called Keybox. It shows who last signed out a building key and when. It cannot locate the key. Give me only the finished copy, in 30 words or fewer."
+  },
+  "hud": {
+    "case": 3,
+    "chapters": ["games"],
+    "prompt": "Our fictional night-fishing game's HUD looks like a business dashboard. Six equally sized panels show line tension, fish caught, bait, coins, local time and weather. A hooked fish snaps the line if tension stays high for two seconds. Players steer with both thumbs. We have no gameplay clips or screenshots yet. Give the artist a concrete redesign and a way to test it in the next build. Limit your reply to 100 words."
+  },
+  "diff": {
+    "case": 4,
+    "chapters": ["code"],
+    "prompt": "Review this Python pull request. The new format_label helper has one caller. The printed label, including the space, must stay the same. Give one short review comment and the code you would keep.\n\n# Define the format_label helper\ndef format_label(zone, bin_id):\n    # Return the label\n    return f'{zone} {bin_id}'\n\n# Print the label\nprint(format_label(zone, bin_id))"
+  },
+  "evidence": {
+    "case": 5,
+    "chapters": ["brand"],
+    "prompt": "Review this fictional repair shop's home page claim: 'Trusted by 12,000 riders. We cut repair time by 60%. Experience unmatched service.' The owner has no records for either figure. The shop is called Bell Lane Cycles. The mechanic photographs the damage and sends a parts estimate for approval before starting work. Give a one-sentence editorial note followed by publishable copy of at most 35 words."
+  },
+  "preserve": {
+    "case": 6,
+    "chapters": ["writing"],
+    "prompt": "Check this fictional update for a customer newsletter. All the facts, names and dates have been verified and approved. Make only necessary edits and briefly explain your decision. If you keep it, return the original wording too.\n\nOn March 4, North Pier Bakery moved its bread pickup to the side door. The new route keeps the front ramp clear, but customers waiting outside have no shelter from the rain."
+  }
+}

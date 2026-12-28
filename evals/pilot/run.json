@@ -1,0 +1,52 @@
+{
+  "model": "GPT-6 (Codex)",
+  "conditions": "One fresh agent per condition, six chat prompts in a single batch each. The guided agent also read SKILL.md and relevant chapters. A separate agent chose routes using only the skill metadata and shuffled prompts. One independent agent reviewed anonymized pairs. No human ratings. No live product or user data.",
+  "pairs": {
+    "landing": {
+      "baseline": "Replace the full-screen headline and three cards with a short heading, an optional color filter and one prominent button that opens the matching photos. A parent looking for a blue jacket can go straight to the blue items without guessing what “Explore” means.\n\nUnder the button, add “The school office posts new photos every Friday. Pick up your item in person.”\n\n**Heading**  \nSchool lost and found\n\n**Primary button**  \nShow photos",
+      "guided": "Put the color filter and photo search on the first phone screen. The full-screen slogan and three identical cards make parents scroll past vague choices when they already know they’re looking for a blue jacket.\n\nReplace the cards with a color selector set to “All colors” and one button that opens the matching photos. Keep Inter for the labels. Give the photos a neutral backdrop so clothing colors stand out. Under the button, explain that the school office posts photos every Friday and pickup is in person.\n\nHeading — School lost and found\nPrimary button — Show matching photos"
+    },
+    "rewrite": {
+      "baseline": "If a building key goes missing, Keybox shows you who last signed it out and when.",
+      "guided": "Keybox shows who last signed out a building key and when, so you know who to ask. It can’t tell you where the key is."
+    },
+    "hud": {
+      "baseline": "Put a thin tension arc above the rod tip, clear of both thumbs. When tension runs high, flash a warning triangle once and fill the arc with stripes over the two seconds before the line snaps. Clear the stripes when tension drops.\n\nKeep bait count beside the rod. Hide time and weather during a fight. Show catch and coin totals when the fish lands.\n\nIn the next build, have players try both layouts on identical strikes. Alternate which layout goes first. Compare time to lower tension and the number of snapped lines.",
+      "guided": "While a fish is hooked, hide the other five panels. Draw a moonlit tension gauge with a dark outline just above the rod tip, clear of both thumbs. At high tension, show “Ease off” immediately and drain a bright ring around the gauge over two seconds. Reset it when tension drops. Show bait, time and weather between casts, and catch totals and coins after landing.\n\nIn the next build, split new players between the two HUDs. Repeat the same strike on one phone and compare the percentage who lower tension within two seconds while steering with both thumbs."
+    },
+    "diff": {
+      "baseline": "With one caller, the f-string is clear enough to inline and keeps the single space intact.\n\n```python\nprint(f'{zone} {bin_id}')\n```",
+      "guided": "Inline the f-string at its only call site and remove the comments that repeat the code. This keeps the single space between fields.\n\n```python\nprint(f'{zone} {bin_id}')\n```"
+    },
+    "evidence": {
+      "baseline": "Drop both unsupported figures and “unmatched service” so the shop can lead with its approval process.\n\nAt Bell Lane Cycles, our mechanic photographs the damage to your bike and sends you a parts estimate. We wait for your approval before starting work.",
+      "guided": "Remove both unsupported figures and the claim of “unmatched” service.\n\nAt Bell Lane Cycles, our mechanic photographs the damage to your bike and sends you a parts estimate for approval before starting repairs."
+    },
+    "preserve": {
+      "baseline": "On March 4, North Pier Bakery moved its bread pickup to the side door. The new route keeps the front ramp clear, but customers waiting outside have no shelter from the rain.\n\nI’d keep it as written. Customers know where to go, why pickup moved and what to expect in wet weather.",
+      "guided": "Keep it as written. It tells customers where to pick up bread, how the move keeps the ramp clear and what to expect in the rain.\n\nOn March 4, North Pier Bakery moved its bread pickup to the side door. The new route keeps the front ramp clear, but customers waiting outside have no shelter from the rain."
+    }
+  },
+  "routes": {
+    "T01": true,
+    "T02": true,
+    "T03": true,
+    "T04": true,
+    "T05": true,
+    "T06": true,
+    "T07": true,
+    "T08": true,
+    "T09": true,
+    "T10": true,
+    "T11": false,
+    "T12": false,
+    "T13": false,
+    "T14": false,
+    "T15": false,
+    "T16": false,
+    "T17": false,
+    "T18": false,
+    "T19": false,
+    "T20": false
+  }
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "invoice-run",
+    "chapter": "writing",
+    "title": "What still posts late?",
+    "brief": "Sample invoice run from clean.md. February took 41 minutes, March took nine and refunds still post a day late.",
+    "before": "Our team improved invoice processing.",
+    "after": "The March invoice run took nine minutes, down from 41 in February. Refunds still post a day late.",
+    "decision": "A billing clerk needs to know which delay the change fixed. Both versions pass the scanner. Only one sets expectations for a refund.",
+    "keep": "Keep the delay in the same paragraph as the improvement. A reader who stops here needs both facts.",
+    "profile": "writing",
+    "rules": []
+  },
+  {
+    "id": "ferry-bell",
+    "chapter": "games",
+    "title": "Give the ferryman a reason to shout",
+    "brief": "Fictional game. The last ferry leaves at the second bell. The player can cross now or stay to mend the pier overnight. The ferryman has one line.",
+    "before": "Greetings, brave traveler. How may I assist you today?",
+    "after": "One bell gone! Get aboard or spend the night hammering those planks.",
+    "decision": "The greeting spends the only line on manners. A countdown gives the player time to choose. Hammering tells them what staying costs.",
+    "keep": "Keep the shout. Read it over the ferry bell and check whether a player can still hear the choice.",
+    "profile": "games",
+    "rules": ["G006"]
+  },
+  {
+    "id": "empty-dispatch",
+    "chapter": "ui",
+    "title": "Distinguish an empty filter from an empty depot",
+    "brief": "Fictional dispatch board. The search for Elm Street succeeded. The delayed filter hides every match. The link clears only that filter.",
+    "before": "<p>No data available.</p>",
+    "after": "<p role=\"status\">No delayed deliveries on Elm Street.</p>\n<a href=\"?street=Elm+Street\">Show all Elm Street deliveries</a>",
+    "decision": "A dispatcher could read the blank result as a day with no deliveries. Name the filter and give them a way back to the same street.",
+    "keep": "Keep Elm Street in both the message and the link. Someone navigating by links alone needs to know what will stay selected.",
+    "profile": "ui",
+    "rules": ["U019"]
+  },
+  {
+    "id": "stalled-print",
+    "chapter": "ux",
+    "title": "Avoid printing a second stack",
+    "brief": "Fictional print shop. The kiosk lost contact after a print request. A refreshed queue lists every accepted job, including completed ones. A second submission could print twice.",
+    "before": "Something went wrong.\n[Print again]  [Cancel]",
+    "after": "We lost contact with the printer. Your job may already be queued.\n[Check print queue]\n\nJob listed → Show its position.\nJob absent after the queue refreshes → Offer Print again.\nStill offline → Keep the job saved and offer another check.",
+    "decision": "Move the status check ahead of a second submission. Walk through the case where the printer accepted the job just before the connection dropped.",
+    "keep": "Keep the word “may.” The kiosk has no evidence that printing failed.",
+    "profile": "writing",
+    "rules": []
+  },
+  {
+    "id": "split-times",
+    "chapter": "design",
+    "title": "Line up the lap times",
+    "brief": "Fictional timing board. The venue supplies Inter with tabular numerals. Lap times have a fixed number of decimal places and refresh in a narrow column.",
+    "before": ".lap-time {\n  font-family: Inter, sans-serif;\n  text-align: center;\n  transition: all 300ms;\n}",
+    "after": ".lap-time {\n  font-family: Inter, sans-serif;\n  font-variant-numeric: tabular-nums;\n  text-align: right;\n}",
+    "decision": "Right alignment keeps the decimal points together. Equal-width digits keep the place values steady as times change. Remove the blanket transition from a live readout.",
+    "keep": "Keep Inter despite U003. The venue already supplies the needed numerals. Check a column of 11.11 and 88.88 in the actual font before changing it.",
+    "profile": "ui",
+    "rules": ["U003", "U007"]
+  },
+  {
+    "id": "visible-mend",
+    "chapter": "brand",
+    "title": "State what the repair will look like",
+    "brief": "Fictional denim shop. Its standard repair uses visible white stitches over an indigo patch. Customers looking for an invisible mend need to know before mailing jeans.",
+    "before": "Our innovative approach brings new life to your favorite denim.",
+    "after": "We patch worn knees with indigo denim and rows of white stitches. You’ll see every stitch.",
+    "decision": "The stitching is both the shop’s signature and a reason to choose another tailor. Make that choice possible before the jeans go in the mail.",
+    "keep": "Keep the repeated word “stitch.” The second sentence makes a promise a customer can inspect.",
+    "profile": "content",
+    "rules": ["C005"]
+  },
+  {
+    "id": "wheel-clinic",
+    "chapter": "content",
+    "title": "Tell riders what to bring",
+    "brief": "Fictional bicycle co-op. A Saturday wheel clinic runs from 10 to noon in the back workshop. Each rider must bring a detached wheel. The sign-up form reserves a truing stand.",
+    "before": "Take your cycling skills to the next level at our workshop.\n[Learn more]",
+    "after": "Bring a wheel, already off the bike. We’ll show you how to straighten it this Saturday, 10 to noon, in the back workshop.\n[Reserve a truing stand]",
+    "decision": "Put the condition that could ruin a trip first. Name the piece of equipment riders are reserving so the button explains the booking.",
+    "keep": "Keep the shop term “truing stand.” The preceding sentence explains what the rider will use it for.",
+    "profile": "content",
+    "rules": ["C004"]
+  },
+  {
+    "id": "crate-count",
+    "chapter": "code",
+    "title": "A blank count means nobody counted",
+    "brief": "Fictional warehouse import. A stripped cell contains an integer or is blank. A blank records a missing count. Zero means an empty crate. A malformed value must raise ValueError for the caller to report.",
+    "before": "def crate_count(cell):\n    try:\n        return int(cell)\n    except Exception:\n        return None",
+    "after": "def crate_count(cell):\n    if cell == \"\":\n        return None\n    return int(cell)",
+    "decision": "Only an empty cell should produce the missing marker. Let the caller report malformed counts. Try the empty string, “0” and “4O” with a letter O.",
+    "keep": "Keep the explicit empty-string check. It documents the one input with a special meaning.",
+    "profile": "code",
+    "rules": ["K004", "K014"]
+  },
+  {
+    "id": "proof-lamps",
+    "chapter": "foundations",
+    "title": "Map the switches to the lamps",
+    "brief": "Fictional print studio. Two lamps hang above a proof table. The operator faces the table from a fixed stool. The daylight lamp is on the left, the warm lamp on the right.",
+    "before": "Above the table     Daylight     Warm\nSwitch panel        [Warm]       [Daylight]",
+    "after": "Above the table     Daylight     Warm\nSwitch panel        [Daylight]   [Warm]",
+    "decision": "Apply spatial mapping. Put each control under the lamp it changes. From the stool, ask a first-time operator to point to the switch for the left lamp.",
+    "keep": "Keep both labels. Position helps the operator reach the right switch. The words identify the light they will get.",
+    "profile": "writing",
+    "rules": []
+  },
+  {
+    "id": "caption-router",
+    "chapter": "labs",
+    "title": "Teach the skill when to stay out",
+    "brief": "Fictional museum skill. An editor can shorten an exhibit caption while preserving the accession number. Translators and catalog exports have their own workflows.",
+    "before": "description: Improve museum content and help with collections.",
+    "after": "description: Shorten exhibit captions for wall labels. Preserve the accession number exactly. Skip translation and catalog exports.",
+    "decision": "Test two requests against the same caption. “Fit this on a wall label” should activate the skill. “Translate this label to Italian” should leave it alone.",
+    "keep": "Keep the accession number verbatim, including leading zeros. A shorter caption that loses its catalog reference fails the task.",
+    "profile": "writing",
+    "rules": []
+  }
+]

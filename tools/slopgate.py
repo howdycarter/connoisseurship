@@ -397,7 +397,7 @@ RULES = [
       [r"\[(?:TODO|TBD|INSERT|YOUR [A-Z ]+|NAME|DATE|COMPANY|LINK)\b[^\]]*\]|"
        r"\{\{\s*\w+\s*\}\}|<insert [^>]+>"]),
     R("A003", "artifact", "warning", 4, 2, "AI tracking parameter or fake citation marker",
-      "Remove utm_source=chatgpt.com and invented citation markers.",
+      "Remove the assistant tracking parameter and any invented citation markers.",
       "writing: chatbot residue",
       [r"utm_source=(?:chatgpt|openai|claude)|【\d+†|oaicite|contentReference"]),
     R("A004", "artifact", "error", 6, 2, "Chat-turn or tool-token leakage",
@@ -619,7 +619,7 @@ def _evidence_or_status(line, match, markup):
 def scan_text(path, text, categories, config, *, extension=None):
     lines = text.splitlines()
     extension = (extension or os.path.splitext(path)[1]).lower()
-    if extension in (".html", ".htm"):
+    if extension in (".html", ".htm", ".svg"):
         markup = re.sub(r"(?is)<!--.*?-->|<(pre|code|samp|script)\b[^>]*>.*?</\1\s*>", _blank, text)
         prose = re.sub(r"(?is)<style\b[^>]*>.*?</style\s*>|<[^>]+>", _blank, markup)
     elif extension == ".py" and "code" in categories:

@@ -1,0 +1,458 @@
+{
+  "W001": {
+    "profile": "writing",
+    "positive": "The last ferry left\u2014we walked home.",
+    "negative": "The last ferry left. We walked home.",
+    "reason": "The full stop lets the walk land as a consequence. The punctuation choice is a house preference."
+  },
+  "W002": {
+    "profile": "writing",
+    "positive": "We leverage the tide tables to schedule crossings.",
+    "negative": "We schedule crossings from the tide tables.",
+    "reason": "The schedule already explains what the crew does with the tables."
+  },
+  "W003": {
+    "profile": "writing",
+    "positive": "It's not just a ticket. It's a promise.",
+    "negative": "Your ticket holds your seat until boarding closes.",
+    "reason": "Spell out the promise so a passenger can tell what the ticket buys."
+  },
+  "W004": {
+    "profile": "writing",
+    "positive": "Here's the thing. The west pier closes at noon.",
+    "negative": "The west pier closes at noon.",
+    "reason": "The closure time matters to someone catching a boat. The preamble can go."
+  },
+  "W005": {
+    "profile": "writing",
+    "positive": "What nobody tells you about the last ferry is that it skips the east pier.",
+    "negative": "The last ferry skips the east pier.",
+    "reason": "A reader can plan around the skipped stop without a claim about what everyone else says."
+  },
+  "W006": {
+    "profile": "writing",
+    "positive": "The catch: bikes go on the lower deck.",
+    "negative": "Take bikes to the lower deck.",
+    "reason": "This is a boarding instruction. The mock reveal delays the action."
+  },
+  "W007": {
+    "profile": "writing",
+    "positive": "The crew added a ramp, signaling a commitment to access.",
+    "negative": "The crew added a ramp at the west pier.",
+    "reason": "A ramp is observable. The crew's motives would need separate evidence."
+  },
+  "W008": {
+    "profile": "writing",
+    "positive": "Experts agree the outer pier needs repairs.",
+    "negative": "The outer pier has a split plank beside the ladder.",
+    "reason": "Describe the visible defect or name the inspection that supports the recommendation."
+  },
+  "W009": {
+    "profile": "writing",
+    "positive": "Great question! The bike rack is on the lower deck.",
+    "negative": "The bike rack is on the lower deck.",
+    "reason": "The published answer can stand without the chat greeting."
+  },
+  "W010": {
+    "profile": "writing",
+    "positive": "When it comes to refunds, keep your boarding pass.",
+    "negative": "Keep your boarding pass for a refund.",
+    "reason": "A passenger scanning this page needs to know what to keep."
+  },
+  "W011": {
+    "profile": "writing",
+    "positive": "In conclusion, take the footbridge after dark.",
+    "negative": "Take the footbridge after dark.",
+    "reason": "End on the route that a late arrival can use."
+  },
+  "W012": {
+    "profile": "writing",
+    "positive": "Additionally, the return ticket covers your bike.",
+    "negative": "The return ticket also covers your bike.",
+    "reason": "Start with the return ticket so riders scanning for fare rules can find the line."
+  },
+  "W013": {
+    "profile": "writing",
+    "positive": "Our crossing is relaxing, delightful, and scenic.",
+    "negative": "The upper deck faces the lighthouse.",
+    "reason": "One concrete detail lets a passenger decide whether the view is worth the fare."
+  },
+  "W014": {
+    "profile": "writing",
+    "positive": "The shed serves as the ticket office.",
+    "negative": "The shed is the ticket office.",
+    "reason": "Use the direct verb when the shed has a single job. Keep the longer phrasing if the use is temporary."
+  },
+  "W015": {
+    "profile": "writing",
+    "positive": "The fog covered the bay. The horn sounded at dawn. The pilot checked the tide. The boat left the dock. The crowd watched in silence. The mist swallowed the lights.",
+    "negative": "Fog covered the bay. At dawn, when the horn sounded, the pilot leaned over the rail to check the tide. The boat left. Nobody spoke on shore. For a moment we could still see the lights. Then the mist swallowed them.",
+    "reason": "The repeated five-word sentences flatten the departure. The pause before the lights go out earns its place."
+  },
+  "W016": {
+    "profile": "writing",
+    "positive": "- **Tickets**: Buy tickets at the kiosk.",
+    "negative": "- Buy tickets at the kiosk.",
+    "reason": "The label repeats the object of the instruction."
+  },
+  "W017": {
+    "profile": "writing",
+    "positive": "## 🚢 Crossing times",
+    "negative": "## Crossing times",
+    "reason": "The heading already names what the timetable shows."
+  },
+  "W018": {
+    "profile": "writing",
+    "positive": "The last boat left empty. Let that sink in.",
+    "negative": "The last boat left empty.",
+    "reason": "The empty boat makes the point without telling readers how to react."
+  },
+  "W019": {
+    "profile": "writing",
+    "positive": "The bike racks are full. Follow for more.",
+    "negative": "Which crossing had no room for your bike?",
+    "reason": "A route-specific question can inform the next timetable."
+  },
+  "W020": {
+    "profile": "writing",
+    "positive": "Last boat at dusk. #ferry #boats #sea #sunset #travel #island",
+    "negative": "Last boat at dusk. #WestPier",
+    "reason": "One local route tag helps passengers find other notices. The rest describe the scenery."
+  },
+  "W021": {
+    "profile": "writing",
+    "positive": "1/7 Why the west pier closed",
+    "negative": "A split plank closed the west pier.",
+    "reason": "Lead with the reason for the closure. The thread counter can wait."
+  },
+  "C001": {
+    "profile": "content",
+    "positive": "Our solutions simplify ticketing.",
+    "negative": "One ticket covers both ferry rides.",
+    "reason": "Naming the return trip tells a passenger what the price includes."
+  },
+  "C002": {
+    "profile": "content",
+    "positive": "We measured a 37% drop in resource use.",
+    "negative": "Order status: 50% complete.",
+    "reason": "The measured change needs a source. The progress label reports the state of one order. The letters in “resource” cannot stand in for a citation."
+  },
+  "C003": {
+    "profile": "content",
+    "positive": "Loved by thousands of commuters.",
+    "negative": "Read the passenger survey and its response counts.",
+    "reason": "Popularity claims need inspectable evidence. Link the survey only if it exists."
+  },
+  "C004": {
+    "profile": "content",
+    "positive": "Get started",
+    "negative": "Reserve a bike space",
+    "reason": "Name the action a passenger will take on the next screen."
+  },
+  "C005": {
+    "profile": "content",
+    "positive": "Try our revolutionary ticket scanner.",
+    "negative": "Scan a ticket from a phone in airplane mode.",
+    "reason": "A testable operating condition lets the reader judge whether the scanner helps."
+  },
+  "C006": {
+    "profile": "content",
+    "positive": "Improving the way people move between places starts with understanding the needs of the people who make the trip. Every day, individuals and families rely on the services available to them to reach the places that matter. Listening to those experiences can guide decisions about the way the service runs. We believe that a better understanding of the issues can help everyone involved make better choices in the future. Some changes take time. Others can happen as soon as the people involved agree that action is needed and have a plan for how to take that action. We will continue to bring people together to discuss the opportunities ahead and to explore different ways of meeting the needs that have been shared with us. As we move forward, we will review the progress we have made and share further updates when there is more information to report on the work that is already under way.",
+    "negative": "At West Pier, people pushing bikes have to turn sideways to clear the ticket gate. A rider with a trailer has to unhitch it. The crew can swing the freight gate open on request, but only the deckhand carries a key, and the deckhand is usually on the boat when the queue forms. The first change is to give the ticket clerk a spare key. We also want to know whether opening that gate early blocks the path that goes from the car park to the ramp. On the next 3 morning crossings, the clerk will mark every time a rider has to wait for the deckhand and every time a pedestrian steps into the road to get around the bikes. If the queue moves into the road, we will put the gate back on request and try a different place for riders to line up. The clerk will post the counts in the window at the end of each shift.",
+    "reason": "A long update needs a place, decision or constraint that belongs to this route. The trial identifies the bottleneck and the condition for stopping. Counts are only clues to specificity."
+  },
+  "K001": {
+    "profile": "code",
+    "positive": "# Increment the attempt count\nattempts += 1",
+    "negative": "# Count a timeout against the retry limit.\nattempts += 1",
+    "reason": "A maintainer can see the increment. Counting a timeout as an attempt is the decision worth preserving."
+  },
+  "K002": {
+    "profile": "code",
+    "positive": "# NEW: updated to use the pier clock\ncutoff = pier_time()",
+    "negative": "# Boarding closes in the departure pier's time zone.\ncutoff = pier_time()",
+    "reason": "A time zone explains the choice after the change history has scrolled away."
+  },
+  "K003": {
+    "profile": "code",
+    "positive": "console.log(booking.id);",
+    "negative": "logger.debug('Reservation held', { id: booking.id });",
+    "reason": "The debug level lets operators filter routine reservations. Leave out the identifier if the log can reach a passenger."
+  },
+  "K004": {
+    "profile": "code",
+    "positive": "try:\n    write_manifest()\nexcept OSError:\n    pass",
+    "negative": "try:\n    write_manifest()\nexcept OSError as exc:\n    raise ManifestWriteError() from exc",
+    "reason": "The caller must know if no passenger list was saved. Preserve the original cause when adding context."
+  },
+  "K005": {
+    "profile": "code",
+    "positive": "const fare = booking.fare ?? 0;",
+    "negative": "if (booking.fare == null) throw new Error('Missing fare');\nconst fare = booking.fare;",
+    "reason": "A missing fare and a valid free crossing mean different things. Preserve a real zero."
+  },
+  "K006": {
+    "profile": "code",
+    "positive": "const berth = (ticket as any).berth;",
+    "negative": "const berth = parseTicket(ticket).berth;",
+    "reason": "Check the ticket at the boundary before reading the berth. The parser must validate the field."
+  },
+  "K007": {
+    "profile": "code",
+    "positive": "const data = manifest.bikes;",
+    "negative": "const bookedBikes = manifest.bikes;",
+    "reason": "Use a name that distinguishes the booked bikes from those that actually boarded."
+  },
+  "K008": {
+    "profile": "code",
+    "positive": "// TODO remove legacy berth codes",
+    "negative": "// TODO(FERRY-12) Remove legacy berth codes after the last paper pass expires.",
+    "reason": "A tracked issue gives the temporary mapping a retirement condition and a place for ownership."
+  },
+  "K009": {
+    "profile": "code",
+    "positive": "// return paperFare(ticket);\nreturn fare(ticket);",
+    "negative": "return fare(ticket);",
+    "reason": "Version history keeps the old calculation. Leaving both in the function obscures which one runs."
+  },
+  "K010": {
+    "profile": "code",
+    "positive": "if (fare !== null && fare !== undefined) charge(fare);",
+    "negative": "if (fare != null) charge(fare);",
+    "reason": "For this optional numeric field, a single nullish check preserves a valid zero. Follow the project's equality convention."
+  },
+  "K011": {
+    "profile": "code",
+    "positive": "// ---------- boarding ----------\nfunction admit(ticket) { return ticket.valid; }",
+    "negative": "function admit(ticket) { return ticket.valid; }",
+    "reason": "The function name already marks the boundary. A divider cannot separate responsibilities."
+  },
+  "K012": {
+    "profile": "code",
+    "positive": "Fix the berth map.\nGenerated by ChatGPT",
+    "negative": "Fix the berth map. The test covers seats across the aisle.",
+    "reason": "Describe the behavior and verification in the change summary. Keep any disclosure or attribution the project requires."
+  },
+  "K013": {
+    "profile": "code",
+    "positive": "const pier = departure!.pier;",
+    "negative": "if (!departure) throw new Error('Missing departure');\nconst pier = departure.pier;",
+    "reason": "Handle a missing departure before reading its pier. A type assertion cannot create a departure."
+  },
+  "K014": {
+    "profile": "code",
+    "positive": "try:\n    seat_number = int(seat)\nexcept Exception:\n    raise InvalidSeat(seat)",
+    "negative": "try:\n    seat_number = int(seat)\nexcept ValueError as exc:\n    raise InvalidSeat(seat) from exc",
+    "reason": "Given a string, a malformed seat number raises a value error. Other failures should stay visible."
+  },
+  "K015": {
+    "profile": "code",
+    "positive": "def test_free_crossing():\n    assert True",
+    "negative": "def test_free_crossing():\n    assert fare(infant_ticket) == 0",
+    "reason": "A fare change should be able to fail a test about the infant fare."
+  },
+  "K016": {
+    "profile": "code",
+    "positive": "const processedData = tickets.filter(isPaid);",
+    "negative": "const paidTickets = tickets.filter(isPaid);",
+    "reason": "The variable should say which tickets remain after filtering."
+  },
+  "U001": {
+    "profile": "ui",
+    "positive": "<button class=\"bg-gradient-to-r from-violet-500 to-blue-500\">Reserve</button>",
+    "negative": "<button class=\"bg-harbor-ink\">Reserve</button>",
+    "reason": "The ticket action needs contrast. Use an existing palette token unless the color change carries information."
+  },
+  "U002": {
+    "profile": "ui",
+    "positive": "<h1 class=\"bg-clip-text text-transparent\">Departures</h1>",
+    "negative": "<h1 class=\"text-ink\">Departures</h1>",
+    "reason": "A heading should stay legible if the background image or gradient disappears."
+  },
+  "U003": {
+    "profile": "ui",
+    "positive": "body { font-family: Inter, sans-serif; }",
+    "negative": "body { font-family: system-ui, sans-serif; }\nh1 { font-family: var(--signage-face, serif); }",
+    "reason": "For this timetable the heading echoes the pier signs. A single face can still be right for a dense control panel."
+  },
+  "U004": {
+    "profile": "ui",
+    "positive": "<span class=\"uppercase tracking-widest\">Overview</span>\n<h1>Departures</h1>",
+    "negative": "<h1>Departures</h1>",
+    "reason": "The extra label supplies no location or section that the heading lacks."
+  },
+  "U005": {
+    "profile": "ui",
+    "positive": "<button>🎟 Buy ticket</button>",
+    "negative": "<button>Buy ticket</button>",
+    "reason": "The verb and object identify the action. An extra symbol may clutter the accessible name."
+  },
+  "U006": {
+    "profile": "ui",
+    "positive": "<article class=\"backdrop-blur\">Return fare</article>",
+    "negative": "<article class=\"bg-paper\">Return fare</article>",
+    "reason": "An opaque fare panel keeps prices readable regardless of what sits underneath."
+  },
+  "U007": {
+    "profile": "ui",
+    "positive": "<a class=\"transition-all\" href=\"/fares\">Fares</a>",
+    "negative": "<a class=\"transition-colors\" href=\"/fares\">Fares</a>",
+    "reason": "Only the link color changes. An explicit property keeps layout changes immediate."
+  },
+  "U008": {
+    "profile": "ui",
+    "positive": "<a class=\"hover:scale-105\" href=\"/map\">Pier map</a>",
+    "negative": "<a class=\"hover:underline\" href=\"/map\">Pier map</a>",
+    "reason": "An underline marks a link without moving the map label under the pointer."
+  },
+  "U009": {
+    "profile": "ui",
+    "positive": "<input class=\"rounded-3xl\" aria-label=\"Seat\">",
+    "negative": "<input class=\"rounded-sm\" aria-label=\"Seat\">",
+    "reason": "Reserve a large radius for a different role. A compact seat input should align with its row."
+  },
+  "U010": {
+    "profile": "ui",
+    "positive": "<tr class=\"shadow-xl\"><td>West Pier</td></tr>",
+    "negative": "<tr class=\"border-b\"><td>West Pier</td></tr>",
+    "reason": "Departures sit on the same plane. A row separator distinguishes them without implying elevation."
+  },
+  "U011": {
+    "profile": "ui",
+    "positive": "<span class=\"rounded-full\">New</span><h1>Bike reservations</h1>",
+    "negative": "<h1>Reserve a bike space</h1>",
+    "reason": "A date-free announcement goes stale. The heading should state what riders can do."
+  },
+  "U012": {
+    "profile": "ui",
+    "positive": "<ol class=\"text-center\"><li>Find your pier.</li><li>Show your pass.</li></ol>",
+    "negative": "<ol class=\"text-start\"><li>Find your pier.</li><li>Show your pass.</li></ol>",
+    "reason": "Shared line starts let the eye find each boarding step, even when labels wrap."
+  },
+  "U013": {
+    "profile": "ui",
+    "positive": "<button class=\"bg-indigo-600\">Pay fare</button>",
+    "negative": "<button class=\"bg-action\">Pay fare</button>",
+    "reason": "Name the color by its role so that one palette change updates all payment controls."
+  },
+  "U014": {
+    "profile": "ui",
+    "positive": "<aside class=\"shadow-[0_0_24px_#6366f1]\">Weather alert</aside>",
+    "negative": "<aside class=\"border border-alert\">Weather alert</aside>",
+    "reason": "An alert has a defined edge and a text label. A colored halo can obscure adjacent rows."
+  },
+  "U015": {
+    "profile": "ui",
+    "positive": ".bill { background: #faf8f4; font-family: Fraunces; color: #b5651d; }",
+    "negative": ".bill { background: #faf8f4; font-family: Fraunces; color: #203342; }",
+    "reason": "The warning applies to a combination. Keep the paper and type if they reflect the printed ticket, and use the harbor sign's dark ink for the fare."
+  },
+  "U016": {
+    "profile": "ui",
+    "positive": "<article class=\"border-l-4 border-blue-500\">Departs at noon</article>",
+    "negative": "<article class=\"border-b\">Departs at noon</article>",
+    "reason": "A colored stripe implies a status change. Remove it from ordinary sailings."
+  },
+  "U017": {
+    "profile": "ui",
+    "positive": "<img src=\"https://placehold.co/320x240\" alt=\"Boarding ramp\">",
+    "negative": "<img src=\"/photos/west-pier-ramp.jpg\" alt=\"Ramp beside the west ticket booth\">",
+    "reason": "An actual photo should help a rider find the ramp. Omit the image until the photograph is available."
+  },
+  "U018": {
+    "profile": "ui",
+    "positive": "<span class=\"animate-pulse badge\">Daily service</span>",
+    "negative": "<span>Daily service</span>",
+    "reason": "The timetable is stable. Reserve movement for a change that needs attention."
+  },
+  "U019": {
+    "profile": "ui",
+    "positive": "<p role=\"alert\">Something went wrong.</p>",
+    "negative": "<p role=\"alert\">The crossing is full. Choose a later departure.</p>",
+    "reason": "Give the reason and a way forward when the booking system knows the cause."
+  },
+  "U020": {
+    "profile": "ui",
+    "positive": "<section class=\"bento\"><p>Noon crossing</p><p>Evening crossing</p></section>",
+    "negative": "<ul><li>Noon crossing</li><li>Evening crossing</li></ul>",
+    "reason": "A list lets riders compare equivalent departures in order. A varied tile grid would imply a difference in priority."
+  },
+  "G001": {
+    "profile": "games",
+    "positive": "Collect 5 planks for the ferryman.",
+    "negative": "Patch the ferry with the footbridge boards. The crossing opens, but the walk home gets longer.",
+    "reason": "A repair changes the available routes. The player has to decide whether the ferry is worth the detour."
+  },
+  "G002": {
+    "profile": "games",
+    "positive": "Sail through endless levels.",
+    "negative": "Return at low tide to explore the wreck below the pier.",
+    "reason": "Show what changes on a return visit. The size of a level pool says little about the decisions inside it."
+  },
+  "G003": {
+    "profile": "games",
+    "positive": "Embark on a voyage through the fog.",
+    "negative": "Steer by the bell. The light on the reef went out.",
+    "reason": "The warning gives the player a way to navigate the fog."
+  },
+  "G004": {
+    "profile": "games",
+    "positive": "Echoes of Eternity",
+    "negative": "The Bell Beneath West Pier",
+    "reason": "A title tied to an object and place gives the player a question to carry into the game."
+  },
+  "G005": {
+    "profile": "games",
+    "positive": "<span>undefined</span>",
+    "negative": "<span>No berth assigned</span>",
+    "reason": "An empty berth value needs a state a player can understand. Keep the internal value out of the HUD."
+  },
+  "G006": {
+    "profile": "games",
+    "positive": "Greetings, brave traveler. The bell needs repair.",
+    "negative": "Hear that rattle? Salt ate through the bell rope again.",
+    "reason": "The bell keeper knows what broke and how it sounds. That detail gives the speaker a recognizable trade."
+  },
+  "G007": {
+    "profile": "games",
+    "positive": "Sail past stunning visuals on every crossing.",
+    "negative": "Read the wind in the ripples before you raise the sail.",
+    "reason": "A player can check this mechanic in footage. Show the actual ripples if the game supports it."
+  },
+  "G008": {
+    "profile": "games",
+    "positive": "Welcome to the boat repair screen!",
+    "negative": "Patch the hull",
+    "reason": "Name the available move. The rest of the screen can show its cost."
+  },
+  "A001": {
+    "profile": "writing",
+    "positive": "Invo\u200bice paid",
+    "negative": "Invoice paid",
+    "reason": "A zero-width space splits the word after “Invo”. Inspect invisible characters in context, especially joiners used by a writing system or emoji."
+  },
+  "A002": {
+    "profile": "writing",
+    "positive": "Board at [NAME] before noon.",
+    "negative": "Board at West Pier before noon.",
+    "reason": "Replace the template slot with the confirmed pier before sending the notice."
+  },
+  "A003": {
+    "profile": "writing",
+    "positive": "https://example.org/fares?route=west&utm_source=chatgpt.com",
+    "negative": "https://example.org/fares?route=west",
+    "reason": "The route selects the correct fare. The extra parameter only attributes the visit."
+  },
+  "A004": {
+    "profile": "writing",
+    "positive": "Assistant: Boarding starts at noon.",
+    "negative": "Boarding starts at noon.",
+    "reason": "A chat role belongs in a transcript. It has no job in a boarding notice."
+  },
+  "A005": {
+    "profile": "writing",
+    "positive": "Here's the thing. Experts agree our innovative solutions deliver seamless boarding. Get started.",
+    "negative": "Show your pass at the west gate before noon.",
+    "reason": "The opener, vague source, promotional claim, stock adjective and generic action form a cluster. Replace the pitch with the passenger's next decision."
+  }
+}

@@ -1,7 +1,7 @@
 {
   "name": "connoisseurship",
-  "title": "Connoisseurship: removing AI slop through discernment",
-  "version": "2026-12-28",
+  "title": "Connoisseurship",
+  "version": "1.1.0",
   "license": "MIT",
   "visibility": "public",
   "repo": "https://github.com/howdycarter/connoisseurship",
@@ -12,31 +12,43 @@
     "readme": "README.md",
     "index": "index.json"
   },
+  "guides": {
+    "Skill installation": "docs/INSTALL.md",
+    "Profiles and exceptions": "docs/PROFILES.md",
+    "Grading": "docs/GRADING.md",
+    "Scoring": "docs/SCORING.md",
+    "GitHub Action": "docs/ACTION.md",
+    "Annotation gallery": "examples/README.md",
+    "Offline guide": "docs/index.html",
+    "Benchmark": "docs/BENCHMARK.md",
+    "Pilot results": "evals/pilot/README.md",
+    "Source inventory": "corpus/README.md",
+    "Reverse engineering notes": "tools/REVERSE-ENGINEERING.md"
+  },
   "how_to_use": [
-    "Read AGENTS.md first",
-    "Route task to 1-2 chapters via routing",
-    "Run four tests",
-    "Run tools/slopgate.py on artifact",
-    "Delete first, add specific fact, re-scan"
+    "Read AGENTS.md and SKILL.md",
+    "Choose one or two chapters",
+    "Select a profile and scan",
+    "Review the decisions and compare revisions"
   ],
   "tests": [
     "swap",
     "deletion",
     "specificity",
-    "cluster",
-    "squint"
+    "cluster"
   ],
+  "visual_check": "squint",
   "routing": {
-    "foundations": "rule needs UX canon reason",
-    "games": "game art/HUD/levels/dialogue/quests/store",
-    "ui": "components/icons/states/dashboards",
-    "ux": "flows/friction/errors/mobile",
-    "design": "typography/color/layout/motion",
-    "brand": "identity/voice/proof",
-    "content": "marketing/articles/social",
-    "writing": "prose/email/docs",
-    "code": "diffs/comments/abstractions/tests",
-    "labs": "building/evaluating skills"
+    "writing": "prose, email, scripts and documentation",
+    "content": "articles, marketing and social posts",
+    "brand": "identity, naming and proof",
+    "games": "gameplay, HUD, dialogue, levels and store pages",
+    "design": "typography, color, composition and motion",
+    "ui": "components, icons, states and dashboards",
+    "ux": "flows, friction, errors and task order",
+    "code": "diffs, tests, comments and abstractions",
+    "labs": "building or evaluating a skill",
+    "foundations": "reason behind a design rule"
   },
   "chapters": [
     {
@@ -194,703 +206,818 @@
       "id": "slopgate",
       "path": "tools/slopgate.py",
       "rules": 76,
+      "profiles": [
+        "auto",
+        "writing",
+        "content",
+        "code",
+        "ui",
+        "games",
+        "all"
+      ],
       "commands": [
-        "python3 tools/slopgate.py <path>",
-        "python3 tools/slopgate.py --format json <path>",
-        "python3 tools/slopgate.py --list-rules",
-        "cd tools && python3 -m unittest discover -s tests"
+        "python tools/slopgate.py README.md",
+        "python tools/slopgate.py --profile games tools/tests/fixtures/slop-game.md",
+        "python tools/slopgate.py --list-rules --format json"
       ],
       "outputs": [
         "text",
         "json",
         "sarif"
       ],
-      "exit_codes": "CI ready"
+      "exit_codes": {
+        "0": "pass",
+        "1": "fail",
+        "2": "error"
+      }
+    },
+    {
+      "id": "grade",
+      "path": "tools/grade.py",
+      "commands": [
+        "python tools/grade.py README.md --bundle ../review"
+      ],
+      "outputs": [
+        "markdown",
+        "json",
+        "sarif",
+        "badge",
+        "chart"
+      ]
+    },
+    {
+      "id": "action",
+      "path": "action.yml",
+      "advisory_by_default": true
+    },
+    {
+      "id": "install",
+      "path": "tools/install_skill.py"
+    },
+    {
+      "id": "benchmark",
+      "path": "tools/benchmark.py"
     }
   ],
   "rules": [
     {
       "id": "W001",
+      "name": "Em dash as default connector",
       "category": "writing",
       "severity": "warning",
-      "name": "Em dash as default connector",
       "weight": 3,
       "cap": 4,
+      "fix": "Replace with a period, comma, colon, or parentheses. House rule: zero.",
       "source": "writing: formatting tells"
     },
     {
       "id": "W002",
+      "name": "Stock AI vocabulary",
       "category": "writing",
       "severity": "warning",
-      "name": "Stock AI vocabulary",
       "weight": 2,
       "cap": 6,
+      "fix": "Replace with a plain verb or delete. Leverage becomes use.",
       "source": "writing: vocabulary tells"
     },
     {
       "id": "W003",
+      "name": "Negative parallelism (not X, it's Y)",
       "category": "writing",
       "severity": "error",
-      "name": "Negative parallelism (not X, it's Y)",
       "weight": 6,
       "cap": 3,
+      "fix": "Delete the X half and assert Y directly, unless the contrast is real and named.",
       "source": "writing: negative parallelism"
     },
     {
       "id": "W004",
+      "name": "Throat-clearing opener",
       "category": "writing",
       "severity": "warning",
-      "name": "Throat-clearing opener",
       "weight": 4,
       "cap": 3,
+      "fix": "Cut it. The next sentence already carries the point.",
       "source": "writing: empty openers"
     },
     {
       "id": "W005",
+      "name": "Faux-insight setup",
       "category": "writing",
       "severity": "warning",
-      "name": "Faux-insight setup",
       "weight": 4,
       "cap": 3,
+      "fix": "State the claim. Do not flatter the writer as the lone expert.",
       "source": "writing: content tells"
     },
     {
       "id": "W006",
+      "name": "Colon reveal for fake drama",
       "category": "writing",
       "severity": "advisory",
-      "name": "Colon reveal for fake drama",
       "weight": 2,
       "cap": 3,
+      "fix": "Use a colon before a list or example, not as a drama connector.",
       "source": "writing: formatting tells"
     },
     {
       "id": "W007",
+      "name": "Trailing -ing superficial analysis",
       "category": "writing",
       "severity": "warning",
-      "name": "Trailing -ing superficial analysis",
       "weight": 3,
       "cap": 4,
+      "fix": "Delete the participle tail or expand it with real evidence.",
       "source": "writing: content tells"
     },
     {
       "id": "W008",
+      "name": "Vague attribution with no named source",
       "category": "writing",
       "severity": "error",
-      "name": "Vague attribution with no named source",
       "weight": 5,
       "cap": 3,
+      "fix": "Name the study, author, or number, or delete the attribution.",
       "source": "writing: content tells"
     },
     {
       "id": "W009",
+      "name": "Chatbot residue",
       "category": "writing",
       "severity": "error",
-      "name": "Chatbot residue",
       "weight": 6,
       "cap": 3,
+      "fix": "Delete it. This leaked from the chat window into the draft.",
       "source": "writing: content tells"
     },
     {
       "id": "W010",
+      "name": "Empty scene-setter opener",
       "category": "writing",
       "severity": "warning",
-      "name": "Empty scene-setter opener",
       "weight": 4,
       "cap": 2,
+      "fix": "Start with the claim or the answer.",
       "source": "writing: empty openers"
     },
     {
       "id": "W011",
+      "name": "Summary closer that restates the piece",
       "category": "writing",
       "severity": "warning",
-      "name": "Summary closer that restates the piece",
       "weight": 3,
       "cap": 2,
+      "fix": "End on the last substantive sentence or the next step.",
       "source": "writing: empty closers"
     },
     {
       "id": "W012",
+      "name": "Transition word opening the sentence",
       "category": "writing",
       "severity": "advisory",
-      "name": "Transition word opening the sentence",
       "weight": 2,
       "cap": 4,
+      "fix": "Delete it and let the sentence follow. Keep one only where the turn would be missed.",
       "source": "writing: transitions"
     },
     {
       "id": "W013",
+      "name": "Forced rule-of-three adjectives",
       "category": "writing",
       "severity": "advisory",
-      "name": "Forced rule-of-three adjectives",
       "weight": 2,
       "cap": 3,
+      "fix": "Use the natural number. Two, four, one, five.",
       "source": "writing: rule of three"
     },
     {
       "id": "W014",
+      "name": "Copula avoidance (serves as, boasts, features)",
       "category": "writing",
       "severity": "advisory",
-      "name": "Copula avoidance (serves as, boasts, features)",
       "weight": 2,
       "cap": 4,
+      "fix": "Restore is/are unless the fancier verb adds a fact.",
       "source": "writing: copula avoidance"
     },
     {
       "id": "W015",
+      "name": "Uniform sentence cadence",
       "category": "writing",
       "severity": "warning",
-      "name": "Uniform sentence cadence",
       "weight": 4,
       "cap": 2,
+      "fix": "Vary length on purpose. A short sentence after a long one.",
       "source": "writing: uniform cadence"
     },
     {
       "id": "W016",
+      "name": "Bold-label bullet machine",
       "category": "writing",
       "severity": "advisory",
-      "name": "Bold-label bullet machine",
       "weight": 2,
       "cap": 4,
+      "fix": "Cut the label or cut the sentence. Prose often beats the bullet list.",
       "source": "writing: formatting tells"
     },
     {
       "id": "W017",
+      "name": "Emoji heading or bullet marker",
       "category": "writing",
       "severity": "advisory",
-      "name": "Emoji heading or bullet marker",
       "weight": 2,
       "cap": 3,
+      "fix": "One well-placed emoji reads human. Stacked markers read generated.",
       "source": "writing: formatting tells"
     },
     {
       "id": "W018",
+      "name": "Mic-drop line",
       "category": "writing",
       "severity": "warning",
-      "name": "Mic-drop line",
       "weight": 4,
       "cap": 2,
+      "fix": "Delete it. If the point landed, it does not need a drumroll.",
       "source": "content: social tells"
     },
     {
       "id": "W019",
+      "name": "Engagement-bait ending",
       "category": "writing",
       "severity": "advisory",
-      "name": "Engagement-bait ending",
       "weight": 3,
       "cap": 2,
+      "fix": "Ask something specific only a real reader can answer, or end.",
       "source": "content: social tells"
     },
     {
       "id": "W020",
+      "name": "Hashtag wall (6 or more)",
       "category": "writing",
       "severity": "advisory",
-      "name": "Hashtag wall (6 or more)",
       "weight": 3,
       "cap": 1,
+      "fix": "Hashtags at human density: zero to two, or none.",
       "source": "content: social tells"
     },
     {
       "id": "W021",
+      "name": "Retired thread formula",
       "category": "writing",
       "severity": "advisory",
-      "name": "Retired thread formula",
       "weight": 2,
       "cap": 3,
+      "fix": "One formula is recoverable. Three in a thread is the signature.",
       "source": "content: X formulas"
     },
     {
       "id": "C001",
+      "name": "Abstract noun doing the work",
       "category": "content",
       "severity": "warning",
-      "name": "Abstract noun doing the work",
       "weight": 2,
       "cap": 5,
+      "fix": "Name the product feature, customer, city, or date instead.",
       "source": "content: abstract nouns"
     },
     {
       "id": "C002",
+      "name": "Unsourced statistic or multiplier",
       "category": "content",
       "severity": "error",
-      "name": "Unsourced statistic or multiplier",
       "weight": 5,
       "cap": 3,
+      "fix": "Link to the original measurement, explain the calculation, or cut the claim.",
       "source": "brand: proof"
     },
     {
       "id": "C003",
+      "name": "Fake-proof pattern",
       "category": "content",
       "severity": "error",
-      "name": "Fake-proof pattern",
       "weight": 5,
       "cap": 2,
+      "fix": "One real number beats a fake stats row. Name the source or cut it.",
       "source": "brand: proof"
     },
     {
       "id": "C004",
+      "name": "Stacked or generic CTA copy",
       "category": "content",
       "severity": "advisory",
-      "name": "Stacked or generic CTA copy",
       "weight": 2,
       "cap": 3,
+      "fix": "One ask, verb plus object, price in the button if you charge.",
       "source": "ux: labels and CTAs"
     },
     {
       "id": "C005",
+      "name": "Promotional superlative on an ordinary subject",
       "category": "content",
       "severity": "warning",
-      "name": "Promotional superlative on an ordinary subject",
       "weight": 3,
       "cap": 3,
+      "fix": "Show the mechanism. Adjectives are not evidence.",
       "source": "writing: promotional tone"
     },
     {
       "id": "C006",
+      "name": "No specificity in a long piece (swap test)",
       "category": "content",
       "severity": "warning",
-      "name": "No specificity in a long piece (swap test)",
       "weight": 4,
       "cap": 1,
+      "fix": "Add a named person, number, date, place, or tradeoff only you can supply.",
       "source": "master: specificity + swap tests"
     },
     {
       "id": "K001",
+      "name": "Narrated comment restating the next line",
       "category": "code",
       "severity": "warning",
-      "name": "Narrated comment restating the next line",
       "weight": 3,
       "cap": 5,
+      "fix": "Keep a comment only if it states what the code cannot. Delete the rest.",
       "source": "code: comment tells"
     },
     {
       "id": "K002",
+      "name": "Comment talking to the reviewer about the diff",
       "category": "code",
       "severity": "warning",
-      "name": "Comment talking to the reviewer about the diff",
       "weight": 3,
       "cap": 4,
+      "fix": "Diff narration belongs in the PR, not the codebase.",
       "source": "code: comment tells"
     },
     {
       "id": "K003",
+      "name": "Debug log left in",
       "category": "code",
       "severity": "warning",
-      "name": "Debug log left in",
       "weight": 3,
       "cap": 4,
+      "fix": "Delete it, or route it through the project's logger with a level.",
       "source": "code: structure tells"
     },
     {
       "id": "K004",
+      "name": "Swallowed error (empty or log-only catch)",
       "category": "code",
       "severity": "error",
-      "name": "Swallowed error (empty or log-only catch)",
       "weight": 6,
       "cap": 3,
+      "fix": "Fail loudly. A throw beats a quiet wrong answer.",
       "source": "code: defense tells"
     },
     {
       "id": "K005",
+      "name": "Silent fallback turning bad input into a wrong answer",
       "category": "code",
       "severity": "warning",
-      "name": "Silent fallback turning bad input into a wrong answer",
       "weight": 4,
       "cap": 4,
+      "fix": "Choose the loud failure on bad input.",
       "source": "code: defense tells"
     },
     {
       "id": "K006",
+      "name": "Type escape hatch (any-cast, ts-ignore)",
       "category": "code",
       "severity": "warning",
-      "name": "Type escape hatch (any-cast, ts-ignore)",
       "weight": 4,
       "cap": 4,
+      "fix": "Fix the type properly instead of bypassing the error.",
       "source": "code: type tells"
     },
     {
       "id": "K007",
+      "name": "Generic name carrying no domain meaning",
       "category": "code",
       "severity": "advisory",
-      "name": "Generic name carrying no domain meaning",
       "weight": 2,
       "cap": 5,
+      "fix": "Name it after the domain: invoice lines, not data. Rename before you abstract.",
       "source": "code: naming tells"
     },
     {
       "id": "K008",
+      "name": "TODO with no owner or ticket",
       "category": "code",
       "severity": "advisory",
-      "name": "TODO with no owner or ticket",
       "weight": 2,
       "cap": 4,
+      "fix": "Give it an owner and a ticket, or delete it.",
       "source": "code: structure tells"
     },
     {
       "id": "K009",
+      "name": "Commented-out code",
       "category": "code",
       "severity": "warning",
-      "name": "Commented-out code",
       "weight": 3,
       "cap": 3,
+      "fix": "Version control remembers. Delete it.",
       "source": "code: structure tells"
     },
     {
       "id": "K010",
+      "name": "Triple null/undefined check",
       "category": "code",
       "severity": "advisory",
-      "name": "Triple null/undefined check",
       "weight": 2,
       "cap": 3,
+      "fix": "One check at the trust boundary. The rest is defensive bloat.",
       "source": "code: defense tells"
     },
     {
       "id": "K011",
+      "name": "Section-divider comment",
       "category": "code",
       "severity": "advisory",
-      "name": "Section-divider comment",
       "weight": 2,
       "cap": 3,
+      "fix": "If the file needs dividers, it needs splitting. Otherwise delete.",
       "source": "code: comment tells"
     },
     {
       "id": "K012",
+      "name": "Generated-by footer or tool attribution",
       "category": "code",
       "severity": "warning",
-      "name": "Generated-by footer or tool attribution",
       "weight": 4,
       "cap": 2,
+      "fix": "PR text states why, behavior change, and verification. No tool footers.",
       "source": "code: PR prose tells"
     },
     {
       "id": "K013",
+      "name": "Non-null assertion papering over a type error",
       "category": "code",
       "severity": "advisory",
-      "name": "Non-null assertion papering over a type error",
       "weight": 2,
       "cap": 4,
+      "fix": "Prove it non-null or handle the null case.",
       "source": "code: type tells"
     },
     {
       "id": "K014",
+      "name": "Broad except catching everything",
       "category": "code",
       "severity": "warning",
-      "name": "Broad except catching everything",
       "weight": 4,
       "cap": 3,
+      "fix": "Catch the specific failure. Broad catches hide bugs.",
       "source": "code: defense tells"
     },
     {
       "id": "K015",
+      "name": "Test assertion that cannot fail",
       "category": "code",
       "severity": "error",
-      "name": "Test assertion that cannot fail",
       "weight": 6,
       "cap": 2,
+      "fix": "A test that cannot fail is worse than no test. The suite is lying.",
       "source": "code: test slop"
     },
     {
       "id": "K016",
+      "name": "Verbose temporary variable",
       "category": "code",
       "severity": "advisory",
-      "name": "Verbose temporary variable",
       "weight": 2,
       "cap": 3,
+      "fix": "Inline it or name it after what it holds in the domain.",
       "source": "code: naming tells"
     },
     {
       "id": "U001",
+      "name": "Purple-to-blue/violet gradient",
       "category": "ui",
       "severity": "error",
-      "name": "Purple-to-blue/violet gradient",
       "weight": 6,
       "cap": 3,
+      "fix": "Flat brand color by default. Earn a gradient that describes something real.",
       "source": "design: color"
     },
     {
       "id": "U002",
+      "name": "Gradient-filled headline text",
       "category": "ui",
       "severity": "warning",
-      "name": "Gradient-filled headline text",
       "weight": 4,
       "cap": 3,
+      "fix": "Solid heading color. Decoration is doing hierarchy's job.",
       "source": "design: typography"
     },
     {
       "id": "U003",
+      "name": "Inter (or reflex sans) as the only face",
       "category": "ui",
       "severity": "advisory",
-      "name": "Inter (or reflex sans) as the only face",
       "weight": 2,
       "cap": 2,
+      "fix": "Pair a characterful display face with a calm body face. Name why each.",
       "source": "design: typography"
     },
     {
       "id": "U004",
+      "name": "Eyebrow/kicker label over a heading",
       "category": "ui",
       "severity": "advisory",
-      "name": "Eyebrow/kicker label over a heading",
       "weight": 2,
       "cap": 4,
+      "fix": "Heading leads. Delete the eyebrow unless it aids wayfinding in long docs.",
       "source": "design: typography"
     },
     {
       "id": "U005",
+      "name": "Emoji used as iconography",
       "category": "ui",
       "severity": "warning",
-      "name": "Emoji used as iconography",
       "weight": 3,
       "cap": 4,
+      "fix": "One established icon set, consistent size and stroke, used sparingly.",
       "source": "ui: components"
     },
     {
       "id": "U006",
+      "name": "Glassmorphism by default",
       "category": "ui",
       "severity": "warning",
-      "name": "Glassmorphism by default",
       "weight": 3,
       "cap": 3,
+      "fix": "Glass only for what really floats over content: menu, toolbar, tab bar.",
       "source": "design: cards and surfaces"
     },
     {
       "id": "U007",
+      "name": "transition-all on everything",
       "category": "ui",
       "severity": "warning",
-      "name": "transition-all on everything",
       "weight": 3,
       "cap": 4,
+      "fix": "Animate only transform and opacity, with named duration tokens.",
       "source": "design: motion"
     },
     {
       "id": "U008",
+      "name": "Hover scale/lift on cards",
       "category": "ui",
       "severity": "advisory",
-      "name": "Hover scale/lift on cards",
       "weight": 2,
       "cap": 3,
+      "fix": "Change color, background, or border instead. Scaling blurs text.",
       "source": "design: motion"
     },
     {
       "id": "U009",
+      "name": "Uniform large radius everywhere",
       "category": "ui",
       "severity": "advisory",
-      "name": "Uniform large radius everywhere",
       "weight": 2,
       "cap": 4,
+      "fix": "One radius system by role: tight for controls, larger for containers.",
       "source": "design: cards and surfaces"
     },
     {
       "id": "U010",
+      "name": "Big soft shadow on every surface",
       "category": "ui",
       "severity": "advisory",
-      "name": "Big soft shadow on every surface",
       "weight": 2,
       "cap": 4,
+      "fix": "Elevation means height. Pick hairline borders or soft shadows, not both.",
       "source": "design: cards and surfaces"
     },
     {
       "id": "U011",
+      "name": "Hero pill badge (New / Introducing)",
       "category": "ui",
       "severity": "warning",
-      "name": "Hero pill badge (New / Introducing)",
       "weight": 4,
       "cap": 2,
+      "fix": "First screen: real product, one specific claim, one accent button.",
       "source": "ui: landing pages"
     },
     {
       "id": "U012",
+      "name": "Everything centered",
       "category": "ui",
       "severity": "advisory",
-      "name": "Everything centered",
       "weight": 2,
       "cap": 3,
+      "fix": "Strong left edge. Center only short headings and single sentences.",
       "source": "design: layout"
     },
     {
       "id": "U013",
+      "name": "Untouched framework palette tokens",
       "category": "ui",
       "severity": "warning",
-      "name": "Untouched framework palette tokens",
       "weight": 3,
       "cap": 4,
+      "fix": "Name the palette: background, ink, muted, one accent, as tokens.",
       "source": "design: color"
     },
     {
       "id": "U014",
+      "name": "Dark glow (colored halo on near-black)",
       "category": "ui",
       "severity": "warning",
-      "name": "Dark glow (colored halo on near-black)",
       "weight": 4,
       "cap": 2,
+      "fix": "On dark, separate surfaces with lighter greys and neutral shadows.",
       "source": "design: color"
     },
     {
       "id": "U015",
+      "name": "Second-wave default combo (cream + serif + terracotta)",
       "category": "ui",
       "severity": "warning",
-      "name": "Second-wave default combo (cream + serif + terracotta)",
       "weight": 4,
       "cap": 1,
+      "fix": "Swapping one default for another fixes nothing. Derive it from the subject.",
       "source": "design: second-wave slop"
     },
     {
       "id": "U016",
+      "name": "Side-tab colored border on cards",
       "category": "ui",
       "severity": "advisory",
-      "name": "Side-tab colored border on cards",
       "weight": 2,
       "cap": 3,
+      "fix": "Cards only for separate objects. The colored tab is decoration.",
       "source": "design: cards and surfaces"
     },
     {
       "id": "U017",
+      "name": "Placeholder imagery or lorem ipsum",
       "category": "ui",
       "severity": "warning",
-      "name": "Placeholder imagery or lorem ipsum",
       "weight": 3,
       "cap": 3,
+      "fix": "Show the real product, real users, or no illustration at all.",
       "source": "ui: imagery"
     },
     {
       "id": "U018",
+      "name": "Pulsing badge/dot decoration",
       "category": "ui",
       "severity": "advisory",
-      "name": "Pulsing badge/dot decoration",
       "weight": 2,
       "cap": 3,
+      "fix": "Badges only for unusual, changing state. Always-true is not information.",
       "source": "ux: labels"
     },
     {
       "id": "U019",
+      "name": "Vague error or empty state copy",
       "category": "ui",
       "severity": "warning",
-      "name": "Vague error or empty state copy",
       "weight": 3,
       "cap": 2,
+      "fix": "Inline errors in plain language with the fix. Empty state is a first win.",
       "source": "ux: states"
     },
     {
       "id": "U020",
+      "name": "Bento grid by reflex",
       "category": "ui",
       "severity": "advisory",
-      "name": "Bento grid by reflex",
       "weight": 2,
       "cap": 2,
+      "fix": "Bento only when items genuinely differ in size and importance.",
       "source": "design: layout"
     },
     {
       "id": "G001",
+      "name": "Fetch/kill/collect quest template",
       "category": "games",
       "severity": "warning",
-      "name": "Fetch/kill/collect quest template",
       "weight": 4,
       "cap": 3,
+      "fix": "Every quest changes fiction, systems, knowledge, or future options, or is cut. (G45)",
       "source": "games G45"
     },
     {
       "id": "G002",
+      "name": "Infinite/endless content quantity claim",
       "category": "games",
       "severity": "warning",
-      "name": "Infinite/endless content quantity claim",
       "weight": 4,
       "cap": 2,
+      "fix": "Name the authored content. Volume is not design. (G46, G29)",
       "source": "games G46"
     },
     {
       "id": "G003",
+      "name": "Marketing verbs in player-facing text",
       "category": "games",
       "severity": "warning",
-      "name": "Marketing verbs in player-facing text",
       "weight": 3,
       "cap": 4,
+      "fix": "Say what the player does, in the game's own words. (G49)",
       "source": "games G49"
     },
     {
       "id": "G004",
+      "name": "Predictable name soup",
       "category": "games",
       "severity": "advisory",
-      "name": "Predictable name soup",
       "weight": 3,
       "cap": 2,
+      "fix": "Names from the specific place and history beat word soup. (G48)",
       "source": "games G48"
     },
     {
       "id": "G005",
+      "name": "Debug artifact in player-facing strings",
       "category": "games",
       "severity": "error",
-      "name": "Debug artifact in player-facing strings",
       "weight": 6,
       "cap": 3,
+      "fix": "String sweep clean: no undefined, NaN, or internal jargon. (G23)",
       "source": "games G23"
     },
     {
       "id": "G006",
+      "name": "NPC hedging / customer-service voice",
       "category": "games",
       "severity": "warning",
-      "name": "NPC hedging / customer-service voice",
       "weight": 3,
       "cap": 3,
+      "fix": "Blind speaker test: pirate and librarian must not share a voice. (G36, G37)",
       "source": "games G37"
     },
     {
       "id": "G007",
+      "name": "Store over-promise",
       "category": "games",
       "severity": "warning",
-      "name": "Store over-promise",
       "weight": 4,
       "cap": 2,
+      "fix": "Screenshots and trailer are real gameplay from the shipping build. (G64)",
       "source": "games G64"
     },
     {
       "id": "G008",
+      "name": "Title + subtitle + explanatory paragraph on every screen",
       "category": "games",
       "severity": "advisory",
-      "name": "Title + subtitle + explanatory paragraph on every screen",
       "weight": 2,
       "cap": 3,
+      "fix": "One primary action per screen. Delete the paragraph. (G50)",
       "source": "games G50"
     },
     {
       "id": "A001",
+      "name": "Invisible / bidi control characters",
       "category": "artifact",
       "severity": "error",
-      "name": "Invisible / bidi control characters",
       "weight": 6,
       "cap": 3,
+      "fix": "Review the code point in context. --fix-invisible removes redundant zero-width spaces only.",
       "source": "writing: chatbot residue"
     },
     {
       "id": "A002",
+      "name": "Unfilled placeholder slot",
       "category": "artifact",
       "severity": "error",
-      "name": "Unfilled placeholder slot",
       "weight": 6,
       "cap": 3,
+      "fix": "Fill it from the record or delete the section. Never ship the slot.",
       "source": "writing: chatbot residue"
     },
     {
       "id": "A003",
+      "name": "AI tracking parameter or fake citation marker",
       "category": "artifact",
       "severity": "warning",
-      "name": "AI tracking parameter or fake citation marker",
       "weight": 4,
       "cap": 2,
+      "fix": "Remove the assistant tracking parameter and any invented citation markers.",
       "source": "writing: chatbot residue"
     },
     {
       "id": "A004",
+      "name": "Chat-turn or tool-token leakage",
       "category": "artifact",
       "severity": "error",
-      "name": "Chat-turn or tool-token leakage",
       "weight": 6,
       "cap": 2,
+      "fix": "Delete the leaked turn. It is not part of the artifact.",
       "source": "code: structure tells"
     },
     {
       "id": "A005",
+      "name": "Cluster: five or more distinct tells in one file",
       "category": "artifact",
       "severity": "warning",
-      "name": "Cluster: five or more distinct tells in one file",
       "weight": 5,
       "cap": 1,
+      "fix": "Five or more on a page means redesign the hero or system, not tweak details.",
       "source": "master: cluster test"
     }
   ],
@@ -918,11 +1045,28 @@
       "corpus/x-ui-ux-design.md",
       "corpus/x-writing-content-code.md"
     ],
-    "unique_x_status_ids_reported": 1250,
-    "note": "Paraphrased, verbatim URLs, snippet-grade labeled reported/unchecked"
+    "registry": "corpus/registry.json",
+    "readme": "corpus/README.md",
+    "counts": {
+      "source_files": 21,
+      "status_mentions": 1264,
+      "unique_status_ids": 1250,
+      "status_mentions_by_evidence": {
+        "screen_capture": 115,
+        "secondary": 585,
+        "snippet_reported": 508,
+        "url_only": 56
+      },
+      "other_mentions": 68,
+      "unique_other_urls": 68
+    },
+    "note": "URL inventory only. Check evidence by occurrence."
   },
   "evals": "evals/evals.json",
+  "pilot": "evals/pilot/results.json",
   "references": "references/README.md",
+  "gallery": "examples/gallery.json",
+  "examples": "tools/tests/rule_examples.json",
   "assets": [
     "assets/connoisseurship-logo.svg",
     "assets/connoisseurship-logo.png"

@@ -85,6 +85,11 @@ class ScannerTests(unittest.TestCase):
         result = engine.scan_document("test.html", html)
         self.assertEqual([f.line for f in result.findings if f.rule_id == "C002"], [2])
 
+    def test_svg_geometry_is_not_a_statistic_but_a_caption_can_be(self):
+        svg = '<svg width="100%" height="100%">\n<text>Saved 53% on fares.</text></svg>'
+        report = engine.scan_document("chart.svg", svg)
+        self.assertEqual([f.line for f in report.findings if f.rule_id == "C002"], [2])
+
 
 class ProjectProfiles(unittest.TestCase):
     def test_example_profiles_and_route_precedence(self):

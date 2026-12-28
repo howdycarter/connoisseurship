@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review generic writing, interfaces and code with annotated edits and a searchable index of Slopgate rules.">
+  <title>Connoisseurship · A field guide to editing AI drafts</title>
+  <style>$styles</style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to the guide</a>
+  <header class="dark">
+    <div class="wrap mast">
+      <a class="brand" href="#top"><img alt="Connoisseurship" width="220" height="52" src="$wordmark"></a>
+      <nav aria-label="Field guide">
+        <a href="#gallery">Examples</a>
+        <a href="#rules">Rules</a>
+        <a href="#chapters">Chapters</a>
+        <a href="#install">Install</a>
+        <a class="github" href="https://github.com/howdycarter/connoisseurship">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="dark">
+      <div class="wrap opening">
+        <div class="intro">
+          <img alt="" width="224" height="48" src="$barrel">
+          <h1>What a perfect score misses</h1>
+          <p>Slopgate flags generic patterns in writing, code and design. Both drafts here pass every writing check. Which would you send to the billing team?</p>
+        </div>
+        <section class="ledger" aria-label="Sample invoice comparison">
+          <div class="ledger-head"><b>March invoices</b><span>Slopgate</span></div>
+          <div class="draft"><b>A</b><p>$before</p><span>$before_score<small>/100</small></span></div>
+          <div class="draft"><b>B</b><p>$after</p><span>$after_score<small>/100</small></span></div>
+          <details id="verdict">
+            <summary><span class="closed-label">Reveal the edit</span><span class="open-label">Hide the edit</span></summary>
+            <p>Send B. The timing shows what changed. The last sentence tells the team to expect late refunds. Those facts matter even when the score stays still.</p>
+            <a href="$repo/tools/tests/fixtures/clean.md">Read the sample invoice notes</a>
+          </details>
+        </section>
+      </div>
+    </div>
+    <section class="wrap block" id="gallery" aria-labelledby="examples-heading">
+      <h2 id="examples-heading">Edits by discipline</h2>
+      <div class="gallery">
+        <nav aria-label="Choose an example">$disciplines</nav>
+        <div class="edits">$examples</div>
+      </div>
+    </section>
+    <section class="dark" id="install" aria-labelledby="install-heading">
+      <div class="wrap block setup">
+        <div>
+          <h2 id="install-heading">Try Slopgate</h2>
+          <p>From a <a href="https://github.com/howdycarter/connoisseurship">local checkout</a>, run the scanner with Python. It checks local files offline using the standard library.</p>
+          <p>The game example deliberately fails. It reads like a store page that could sell a hundred different games.</p>
+          <p class="references"><a href="$repo/docs/GRADING.md">CLI guide</a>
+            <a href="$repo/docs/PROFILES.md">Project profiles</a>
+            <a href="$repo/docs/ACTION.md">GitHub Action</a></p>
+        </div>
+        <div class="commands">
+          <h3>Check sample files</h3>
+          <pre><code>python tools/slopgate.py tools/tests/fixtures/clean.md
+python tools/slopgate.py --profile games tools/tests/fixtures/slop-game.md</code></pre>
+          <h3>Preview a skill install</h3>
+          <p>Set the path to an existing project. This preview lists the files it would install.</p>
+          <label for="host" hidden>Assistant</label>
+          <select id="host" hidden>
+            <option value="codex">Codex</option>
+            <option value="claude">Claude Code</option>
+            <option value="gemini">Gemini CLI</option>
+            <option value="copilot">GitHub Copilot</option>
+          </select>
+          <pre aria-live="polite"><code>python tools/install_skill.py <span id="client">codex</span> --project ../my-project --dry-run</code></pre>
+          <a href="$repo/docs/INSTALL.md">Install the skill in your editor</a>
+        </div>
+      </div>
+    </section>
+    <section class="wrap block" id="chapters" aria-labelledby="chapters-heading">
+      <h2 id="chapters-heading">Pick a chapter</h2>
+      <p class="lead">Start with a question. Each chapter opens on GitHub.</p>
+      <ul class="chapters">$chapters</ul>
+      <p class="references">
+        <a href="$repo/SKILL.md">Review method</a>
+        <a href="$repo/docs/BENCHMARK.md">Skill benchmark</a>
+        <a href="$repo/corpus/README.md">Source inventory</a>
+      </p>
+    </section>
+    <section class="wrap block" id="rules" aria-labelledby="rules-heading">
+      <h2 id="rules-heading">Rule index</h2>
+      <p class="lead">Open a rule to compare a match with an exception. The points and caps follow <a href="$repo/docs/SCORING.md">Slopgate $version</a>.</p>
+      <form id="filters" role="search" aria-label="Find a rule" hidden>
+        <label>Search rules and examples
+          <input type="search" name="search" placeholder="Try “ferry” or “W002”" autocomplete="off">
+        </label>
+        <label>Category<select name="category"><option value="">All categories</option>$categories</select></label>
+        <label>Severity<select name="level">
+          <option value="">All severities</option>
+          <option value="error">Error</option>
+          <option value="warning">Warning</option>
+          <option value="advisory">Advisory</option>
+        </select></label>
+        <button type="reset">Clear filters</button>
+      </form>
+      <div class="result-line">
+        <span id="matches" role="status">$rule_count rules</span>
+        <a href="#top">Back to top</a>
+      </div>
+      <div id="catalog">$catalog</div>
+    </section>
+  </main>
+  <footer class="dark">
+    <div class="wrap">
+      <span>Connoisseurship</span>
+      <a href="$repo/LICENSE">MIT license</a>
+      <a href="#rules">Back to filters</a>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+  <script>$script</script>
+</body>
+</html>

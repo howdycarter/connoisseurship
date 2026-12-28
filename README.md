@@ -1,44 +1,56 @@
-<p align="center"><img src="assets/connoisseurship-logo.svg" width="680" alt="Connoisseurship, removing AI slop through discernment"></p>
+<p align="center"><img src="assets/connoisseurship-logo.svg" width="540" alt="Connoisseurship, removing AI slop through discernment"></p>
 
-Removing AI slop through discernment. A knowledge library, a corpus, and a linter.
+Connoisseurship helps you decide what to cut, what to change and what to keep. **Slopgate** scans local files for recurring patterns. The [review skill](SKILL.md) asks whether those patterns get in the reader’s way.
 
-Generated work fails in a specific way. It samples the median. Purple gradient, Inter, three identical cards. Delve, tapestry, it is not X, it is Y. A game menu that looks like a SaaS dashboard. The fix is not a ban list. A ban list only moves the default. The fix is discernment: a positive direction, named before generation, checked after.
+## Two drafts, the same score
 
+| Update for the billing team | Slopgate |
+| --- | ---: |
+| Our team improved invoice processing. | 100/100 |
+| The March invoice run took nine minutes, down from 41 in February. Refunds still post a day late. | 100/100 |
 
-## For agents
+Send the second draft. It gives the team a time to compare and a delay to explain to customers. Both drafts use the [same sample notes](tools/tests/fixtures/clean.md). A clean scan can’t make that call.
 
-Start with [`AGENTS.md`](AGENTS.md), then [`index.json`](index.json), then [`SKILL.md`](SKILL.md). [`llms.txt`](llms.txt) is the one-read map. Route to one chapter, two for mixed work, run the tests, scan with slopgate before and after, delete first.
+[Explore ten annotated edits](examples/README.md) · [Install the skill](docs/INSTALL.md) · [Grade a pull request](docs/ACTION.md) · [Read the pilot results](evals/pilot/README.md)
 
-## What is here
+## Try it in a minute
 
-- `chapters/` The library. Foundations first (Nielsen, Norman, Krug, Tufte, Rams, Gestalt, Fitts, Hick, WCAG, Material, HIG, Refactoring UI, Laws of UX), then games, design, UI, UX, writing, content, code, brand. Each principle maps to a rule and a test.
-- `SKILL.md` The agent skill that routes to a chapter.
-- `corpus/` Source posts from X, paraphrased with verbatim status URLs. Batch 1 and batch 2 by topic. Counts and provenance limits are stated in each file. Snippet-grade entries are labeled reported and unchecked.
-- `tools/slopgate.py` A deterministic linter. 76 rules across writing, content, code, UI, games, and artifacts. Scoring out of 100, per-rule caps, cluster detection, fix suggestion on every finding, text, JSON, and SARIF output, exit codes for CI. Python standard library only, no network, no model.
-- `tools/REVERSE-ENGINEERING.md` What existing anti-slop repos do, their licenses, and what this builds on top.
-- `assets/` The whiskey label in SVG and PNG.
+Use Python 3.10 or newer. Local scans need no packages, network or model.
 
-## The five tests
-
-1. Swap. Swap the logo, the product name, the genre. If it still works, it is generic.
-2. Deletion. Delete the element. If nothing breaks, it was decoration.
-3. Specificity. Name the number, the person, the place, the price. Vague is slop.
-4. Cluster. One tell is a choice. Five tells together are a default.
-5. Squint. Blur it. Hierarchy should survive. Equal weight everywhere is no hierarchy.
-
-## Run the linter
-
-```bash
-python3 tools/slopgate.py path/to/file.md
-python3 tools/slopgate.py --format json src/
-python3 tools/slopgate.py --list-rules
-cd tools && python3 -m unittest discover -s tests
+```sh
+git clone https://github.com/howdycarter/connoisseurship.git
+cd connoisseurship
+python tools/slopgate.py tools/tests/fixtures/clean.md
+python tools/grade.py tools/tests/fixtures/slop-game.md --profile games --min-score 0
 ```
 
-## Status
+The first file scores 100. The game listing scores 49. Look for G007 on the promise of “hundreds of hours.” Replace the promise with a moment a player can actually see in the build. Zero as the minimum lets you read the full report without failing the command.
 
-Corpus: 1,250 unique X status IDs verified Dec 27, 2026, past the 1,007 target. Honest counts only. No invented URLs.
+For the **interactive field guide**, open [docs/index.html](docs/index.html) in your local browser. It works offline. On GitHub that link shows the source. Pick a discipline, compare drafts, or search 76 rules for a match and a legitimate exception. Rebuild with `python tools/build_docs.py`.
 
-## License
+## Bring it to your project
 
-MIT. Corpus entries paraphrase source posts and link to them. Rights in the original posts stay with their authors.
+| Task | Start here |
+| --- | --- |
+| Use the skill in Codex, Claude Code, Gemini CLI or Copilot CLI | [Install or update a local copy](docs/INSTALL.md) |
+| Review a file, directory or public page | [Grader, reports and exit codes](docs/GRADING.md) |
+| Route store copy to game rules or keep a house term | [Project profiles](docs/PROFILES.md) |
+| Check a change in CI | [GitHub Action](docs/ACTION.md), advisory by default |
+| Understand a score | [Formula and worked example](docs/SCORING.md) · [This README’s grade](reports/demo-grade.md) |
+| Build an agent workflow | [Agent instructions](AGENTS.md) · [Short map](llms.txt) · [Machine index](index.json) |
+
+## Review the work
+
+Try four tests. **Swap** the product name. **Delete** an element and see what breaks. Check **specificity** against the brief. Look for a **cluster** of defaults affecting the same decision. For visual work, squint at half size to check hierarchy.
+
+- [Writing](chapters/writing.md), [content](chapters/content.md) and [brand](chapters/brand.md) cover voice, evidence and claims.
+- [Design](chapters/design.md), [UI](chapters/ui.md), [UX](chapters/ux.md) and [foundations](chapters/foundations.md) cover the screen and the task behind it.
+- [Games](chapters/games.md) follows the player from first glance to play. [Code](chapters/code.md) covers diffs and tests. [Labs](chapters/labs.md) covers skill design.
+
+## Evidence and limits
+
+The [corpus registry](corpus/README.md) groups 1,264 status links into 1,250 distinct IDs across 21 source notes. It records what each collector saw. A URL alone cannot verify a claim.
+
+The [benchmark](docs/BENCHMARK.md) compares drafts from the same brief with and without the skill. In the [six-case pilot](evals/pilot/README.md), a blinded agent chose three guided drafts, two baseline drafts and one tie. You can inspect each judgment and replay the tally. This was a small agent review with no human ratings.
+
+[Contribute a rule or counterexample](CONTRIBUTING.md) · [Release notes](CHANGELOG.md) · [MIT license](LICENSE). Rights in the original posts stay with their authors.

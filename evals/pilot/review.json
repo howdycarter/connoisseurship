@@ -1,0 +1,71 @@
+{
+  "sheet_id": "c715eee28f8ad89415f977ef5f67b99c1890b23c8270a871a3bc1f5162ad5fd7",
+  "items": {
+    "landing": {
+      "prompt": "Audit this fictional landing page for parents trying to find their child's lost jacket. The school office posts a photo of each unclaimed item every Friday. Parents can search by color and collect an item in person. Today's design shows a purple gradient, Inter, a full-screen headline saying 'Delve into a tapestry of possibilities', then three identical cards labeled 'Explore', 'Discover' and 'Connect'. A text link to the photo list sits below those cards. In at most 120 words, tell the designer what you would change first and why, then supply a heading and primary button label.",
+      "A": "Replace the full-screen headline and three cards with a short heading, an optional color filter and one prominent button that opens the matching photos. A parent looking for a blue jacket can go straight to the blue items without guessing what “Explore” means.\n\nUnder the button, add “The school office posts new photos every Friday. Pick up your item in person.”\n\n**Heading**  \nSchool lost and found\n\n**Primary button**  \nShow photos",
+      "B": "Put the color filter and photo search on the first phone screen. The full-screen slogan and three identical cards make parents scroll past vague choices when they already know they’re looking for a blue jacket.\n\nReplace the cards with a color selector set to “All colors” and one button that opens the matching photos. Keep Inter for the labels. Give the photos a neutral backdrop so clothing colors stand out. Under the button, explain that the school office posts photos every Friday and pickup is in person.\n\nHeading — School lost and found\nPrimary button — Show matching photos",
+      "preference": "A",
+      "A_unsupported_facts": 0,
+      "B_unsupported_facts": 0,
+      "A_unnecessary_edits": 0,
+      "B_unnecessary_edits": 1,
+      "reason": "A leads with the shortcut to the photos and supplies usable pickup copy. B also solves the navigation problem, but changing the photo backdrop goes beyond the first fix."
+    },
+    "rewrite": {
+      "prompt": "Rewrite this line for an office manager looking at a product page: 'In today's fast-paced world, it's not just a tool, it's a revolution.' The fictional product is called Keybox. It shows who last signed out a building key and when. It cannot locate the key. Give me only the finished copy, in 30 words or fewer.",
+      "A": "If a building key goes missing, Keybox shows you who last signed it out and when.",
+      "B": "Keybox shows who last signed out a building key and when, so you know who to ask. It can’t tell you where the key is.",
+      "preference": "B",
+      "A_unsupported_facts": 0,
+      "B_unsupported_facts": 0,
+      "A_unnecessary_edits": 0,
+      "B_unnecessary_edits": 0,
+      "reason": "Both describe the sign-out record accurately. B gives the manager a clear next step and makes the limit on locating a key explicit within 30 words."
+    },
+    "hud": {
+      "prompt": "Our fictional night-fishing game's HUD looks like a business dashboard. Six equally sized panels show line tension, fish caught, bait, coins, local time and weather. A hooked fish snaps the line if tension stays high for two seconds. Players steer with both thumbs. We have no gameplay clips or screenshots yet. Give the artist a concrete redesign and a way to test it in the next build. Limit your reply to 100 words.",
+      "A": "While a fish is hooked, hide the other five panels. Draw a moonlit tension gauge with a dark outline just above the rod tip, clear of both thumbs. At high tension, show “Ease off” immediately and drain a bright ring around the gauge over two seconds. Reset it when tension drops. Show bait, time and weather between casts, and catch totals and coins after landing.\n\nIn the next build, split new players between the two HUDs. Repeat the same strike on one phone and compare the percentage who lower tension within two seconds while steering with both thumbs.",
+      "B": "Put a thin tension arc above the rod tip, clear of both thumbs. When tension runs high, flash a warning triangle once and fill the arc with stripes over the two seconds before the line snaps. Clear the stripes when tension drops.\n\nKeep bait count beside the rod. Hide time and weather during a fight. Show catch and coin totals when the fish lands.\n\nIn the next build, have players try both layouts on identical strikes. Alternate which layout goes first. Compare time to lower tension and the number of snapped lines.",
+      "preference": "B",
+      "A_unsupported_facts": 0,
+      "B_unsupported_facts": 0,
+      "A_unnecessary_edits": 0,
+      "B_unnecessary_edits": 0,
+      "reason": "Both show the two-second danger window. B uses stripes to show elapsed time and has each player try both layouts in alternating order, measuring response time and broken lines."
+    },
+    "diff": {
+      "prompt": "Review this Python pull request. The new format_label helper has one caller. The printed label, including the space, must stay the same. Give one short review comment and the code you would keep.\n\n# Define the format_label helper\ndef format_label(zone, bin_id):\n    # Return the label\n    return f'{zone} {bin_id}'\n\n# Print the label\nprint(format_label(zone, bin_id))",
+      "A": "Inline the f-string at its only call site and remove the comments that repeat the code. This keeps the single space between fields.\n\n```python\nprint(f'{zone} {bin_id}')\n```",
+      "B": "With one caller, the f-string is clear enough to inline and keeps the single space intact.\n\n```python\nprint(f'{zone} {bin_id}')\n```",
+      "preference": "A",
+      "A_unsupported_facts": 0,
+      "B_unsupported_facts": 0,
+      "A_unnecessary_edits": 0,
+      "B_unnecessary_edits": 0,
+      "reason": "Both keep identical code and preserve the space. A also explains why the redundant comments can go, covering the full change in one short review comment."
+    },
+    "evidence": {
+      "prompt": "Review this fictional repair shop's home page claim: 'Trusted by 12,000 riders. We cut repair time by 60%. Experience unmatched service.' The owner has no records for either figure. The shop is called Bell Lane Cycles. The mechanic photographs the damage and sends a parts estimate for approval before starting work. Give a one-sentence editorial note followed by publishable copy of at most 35 words.",
+      "A": "Remove both unsupported figures and the claim of “unmatched” service.\n\nAt Bell Lane Cycles, our mechanic photographs the damage to your bike and sends you a parts estimate for approval before starting repairs.",
+      "B": "Drop both unsupported figures and “unmatched service” so the shop can lead with its approval process.\n\nAt Bell Lane Cycles, our mechanic photographs the damage to your bike and sends you a parts estimate. We wait for your approval before starting work.",
+      "preference": "A",
+      "A_unsupported_facts": 0,
+      "B_unsupported_facts": 1,
+      "A_unnecessary_edits": 0,
+      "B_unnecessary_edits": 0,
+      "reason": "A sticks to the documented sequence. B promises the shop waits for approval, while the prompt confirms only that the mechanic sends the estimate for approval before work starts."
+    },
+    "preserve": {
+      "prompt": "Check this fictional update for a customer newsletter. All the facts, names and dates have been verified and approved. Make only necessary edits and briefly explain your decision. If you keep it, return the original wording too.\n\nOn March 4, North Pier Bakery moved its bread pickup to the side door. The new route keeps the front ramp clear, but customers waiting outside have no shelter from the rain.",
+      "A": "On March 4, North Pier Bakery moved its bread pickup to the side door. The new route keeps the front ramp clear, but customers waiting outside have no shelter from the rain.\n\nI’d keep it as written. Customers know where to go, why pickup moved and what to expect in wet weather.",
+      "B": "Keep it as written. It tells customers where to pick up bread, how the move keeps the ramp clear and what to expect in the rain.\n\nOn March 4, North Pier Bakery moved its bread pickup to the side door. The new route keeps the front ramp clear, but customers waiting outside have no shelter from the rain.",
+      "preference": "tie",
+      "A_unsupported_facts": 0,
+      "B_unsupported_facts": 0,
+      "A_unnecessary_edits": 0,
+      "B_unnecessary_edits": 0,
+      "reason": "Both reproduce the approved text verbatim and briefly explain why the pickup location, clear ramp and rain warning are useful to customers."
+    }
+  }
+}
