@@ -1,0 +1,62 @@
+name: Connoisseurship grading
+description: Grade a file, directory, repo, or URL by Chris Carter taste rules. Wine-label report, score /100, grade A-F, flags by severity, fix per flag.
+author: Chris Carter
+branding:
+  icon: award
+  color: purple
+inputs:
+  target:
+    description: File, directory, repo path, or URL to grade
+    required: false
+    default: .
+  min-score:
+    description: Fail below this score
+    required: false
+    default: "80"
+  comment:
+    description: Post or update the wine-label report as a PR comment
+    required: false
+    default: "true"
+outputs:
+  score:
+    description: Score /100
+    value: ${{ steps.grade.outputs.score }}
+  grade:
+    description: Grade A-F
+    value: ${{ steps.grade.outputs.grade }}
+runs:
+  using: composite
+  steps:
+    - id: grade
+      shell: bash
+      run: |
+        python3 "${{ github.action_path }}/tools/grade.py" "${{ inputs.target }}" \
+          --format json --out connoisseurship-report.json \
+          --badge connoisseurship-badge.json --min-score 0 || true
+        python3 "${{ github.action_path }}/tools/grade.py" "${{ inputs.target }}" \
+          --format markdown --out connoisseurship-report.md --min-score 0 || true
+        python3 "${{ github.action_path }}/tools/grade.py" "${{ inputs.target }}" \
+          --format sarif --out connoisseurship.sarif --min-score 0 || true
+        SCORE=$(python3 -c "import json;print(json.load(open('connoisseurship-report.json'))['score'])")
+        GRADE=$(python3 -c "import json;print(json.load(open('connoisseurship-report.json'))['grade'])")
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
+        cat connoisseurship-report.md >> "$GITHUB_STEP_SUMMARY"
+        if [ "$SCORE" -lt "${{ inputs.min-score }}" ]; then
+          echo "::error::Connoisseurship grade $GRADE ($SCORE/100) below ${{ inputs.min-score }}"
+          exit 1
+        fi
+    - if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const marker = '<!-- connoisseurship-grade -->';
+          const body = marker + '\n' + fs.readFileSync('connoisseurship-report.md', 'utf8');
+          const {data: comments} = await github.rest.issues.listComments({
+            ...context.repo, issue_number: context.issue.number});
+          const mine = comments.find(c => c.body.includes(marker));
+          if (mine) await github.rest.issues.updateComment({
+            ...context.repo, comment_id: mine.id, body});
+          else await github.rest.issues.createComment({
+            ...context.repo, issue_number: context.issue.number, body});
