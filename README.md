@@ -4,6 +4,11 @@ Removing AI slop through discernment. A knowledge library, a corpus, and a linte
 
 Generated work fails in a specific way. It samples the median. Purple gradient, Inter, three identical cards. Delve, tapestry, it is not X, it is Y. A game menu that looks like a SaaS dashboard. The fix is not a ban list. A ban list only moves the default. The fix is discernment: a positive direction, named before generation, checked after.
 
+
+## For agents
+
+Start with [`AGENTS.md`](AGENTS.md), then [`index.json`](index.json), then [`SKILL.md`](SKILL.md). [`llms.txt`](llms.txt) is the one-read map. Route to one chapter, two for mixed work, run the tests, scan with slopgate before and after, delete first.
+
 ## What is here
 
 - `chapters/` The library. Foundations first (Nielsen, Norman, Krug, Tufte, Rams, Gestalt, Fitts, Hick, WCAG, Material, HIG, Refactoring UI, Laws of UX), then games, design, UI, UX, writing, content, code, brand. Each principle maps to a rule and a test.

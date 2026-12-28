@@ -1,0 +1,34 @@
+# Connoisseurship
+
+> Removing AI slop through discernment. Knowledge library, X corpus, and slopgate linter. MIT licensed, public.
+
+Agents: start with AGENTS.md, then index.json, then SKILL.md. Route to one chapter, two for mixed work. Run swap, deletion, specificity, and cluster tests. Scan with tools/slopgate.py before and after rewriting. Delete first, add a specific fact only the author knows, re-scan.
+
+## Agent entry
+- [AGENTS.md](AGENTS.md): how agents load and use this repo, workflow, output contract
+- [index.json](index.json): machine-readable map of chapters, routing, 76 rules, corpus, tools, evals
+- [SKILL.md](SKILL.md): skill router, four tests, removal workflow, pre-ship gate
+- [README.md](README.md): human overview
+
+## Chapters
+- [Foundations](chapters/foundations.md): Nielsen, Norman, Krug, Tufte, Rams, Gestalt, Fitts, Hick, Miller, WCAG, Material, HIG, Refactoring UI, Laws of UX mapped to rules and tests
+- [Games](chapters/games.md): art, HUD, levels, dialogue, quests, icons, store page, trailer
+- [UI](chapters/ui.md): components, icons, imagery, states, dashboards, landing composition
+- [UX](chapters/ux.md): flows, task hierarchy, friction, errors, mobile order, audit
+- [Design](chapters/design.md): typography, color, layout, surfaces, motion, second-wave defaults
+- [Brand](chapters/brand.md): identity, voice, proof, distinctiveness, offer naming
+- [Content](chapters/content.md): marketing pages, articles, FAQs, social posts
+- [Writing](chapters/writing.md): prose, email, docs, essays, scripts
+- [Code](chapters/code.md): diffs, comments, abstractions, tests, PR text
+- [Labs](chapters/labs.md): Anthropic, OpenAI, Gemini, Microsoft skill patterns reverse engineered
+
+## Tools
+- [slopgate](tools/slopgate.py): deterministic linter, 76 rules, score out of 100, cluster detection, fix per finding, text, JSON, SARIF, CI exit codes
+- [Reverse engineering](tools/REVERSE-ENGINEERING.md): existing anti-slop repos, licenses, what this builds on top
+- [Evals](evals/evals.json): trigger and output eval cases
+
+## Corpus
+- [Corpus index](corpus/README-100.md): paraphrased X source posts with verbatim status URLs, 1,250 unique status IDs reported Dec 27, 2026, snippet-grade labeled reported and unchecked
+
+## License
+- [MIT](LICENSE)
