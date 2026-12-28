@@ -138,7 +138,7 @@ mark { background: #fad493; color: inherit; box-decoration-break: clone; -webkit
 button.draft b { border: 1px solid #996732; border-radius: 50%; }
 .draft .message { font: 1.3rem/1.4 var(--serif); }
 .score { font: 600 1rem/1.86rem var(--mono); color: #51351d; }
-.score small { font: .88rem var(--mono); color: var(--muted); }
+.score small { font: .96rem var(--mono); color: #59442e; }
 button.draft:hover { background: #f9e4b8; }
 .draft[aria-pressed=true] { background: #f6e3b8; }
 .draft[aria-pressed=true] b { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
@@ -265,7 +265,7 @@ dt { color: var(--brown); font-weight: 600; }
   font-weight: 600;
 }
 #jump a:hover { text-decoration: underline; }
-#jump a span { font: .9rem var(--mono); color: var(--muted); }
+#jump a span { font: 1rem var(--mono); color: var(--muted); }
 .rule-group > summary {
   display: flex;
   gap: .85rem;
@@ -278,7 +278,8 @@ dt { color: var(--brown); font-weight: 600; }
   font-size: .9rem;
 }
 .rule-group > summary b { flex: 0 0 7rem; font: 1.38rem var(--serif); color: var(--ink); }
-.rule-group > summary code { color: var(--brown); font-size: .95rem; white-space: nowrap; }
+.rule-group > summary code { color: var(--brown); font-size: 1rem; white-space: nowrap; }
+.rule-group > summary .short-topics { display: none; }
 .rule-group > summary span { min-width: 5rem; font-variant-numeric: tabular-nums; }
 .rule-group > summary .topics { flex: 1; color: #413932; font-size: 1rem; }
 .rule-group > summary::after { margin-left: 1.5rem; }
@@ -295,6 +296,7 @@ dt { color: var(--brown); font-weight: 600; }
   padding-block: .91rem;
 }
 .rule summary code, .chapter summary b { color: var(--brown); }
+.rule summary code { font-size: 1.02rem; font-weight: 600; }
 .rule summary:hover samp, .chapter summary:hover b { text-decoration: underline; text-underline-offset: .23em; }
 .rule[open] { background: var(--wash); }
 .rule[open] summary { font-weight: bold; }
@@ -313,6 +315,7 @@ dt { color: var(--brown); font-weight: 600; }
 .chapter[open] > summary { background: var(--wash); }
 .chapter-body { max-width: 65ch; margin-inline: auto; padding: 2rem 0 3rem; overflow-wrap: anywhere; font-size: 1.125rem; line-height: 1.58; }
 .chapter-body p { text-wrap: pretty; }
+#chapter-foundations .chapter-body h3 + p { font: 1.35rem/1.48 var(--serif); }
 .chapter-body h3 { margin-bottom: 1.35rem; }
 .chapter-body h4 { font-size: 1.6rem; }
 .chapter-body :is(h4,h5,h6) { margin: 2rem 0 .7rem; }
@@ -357,6 +360,7 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   .mast .utility:has(button:not([hidden])) { margin-left: 1rem; padding-left: 1rem; }
   .imprint { font-size: .76rem; gap: .85rem; }
   .rule-group > summary .topics { display: none; }
+  .rule-group > summary .short-topics { display: block; flex: 1; font-size: .97rem; }
   .rule-group > summary::after { margin-left: auto; }
   .opening { grid-template-columns: 4fr 5fr; gap: 2rem; }
   .intro p { font-size: 1rem; }
@@ -409,6 +413,14 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   .chapter-body h4 { font-size: 1.4rem; }
 }
 @media (max-width: 34rem) {
+  .rule-group > summary { gap: .65rem; }
+  .rule-group > summary span:first-of-type { order: 1; min-width: 3.5rem; }
+  .rule-group > summary::after { order: 2; }
+  .rule-group > summary code { display: none; }
+  #chapter-foundations .chapter-body h3 + p { font-size: 1.22rem; }
+  .ferry .engraving { display: none; }
+  .ferry .small-print { display: block; }
+  .ferry .cabin { stroke-width: 3; }
   .ferry { width: 32%; margin: .1rem 0 .5rem .7rem; }
   .edit .brief { clear: both; text-wrap: pretty; }
   .wrap { width: 90%; }
@@ -450,7 +462,8 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
 }
 @media (max-width: 22rem) {
   .rule-group > summary { gap: .45rem; }
-  .rule-group > summary code { font-size: .8rem; }
+  .rule-group > summary b { flex-basis: 4.9rem; font-size: 1.18rem; }
+  .rule-group > summary .short-topics { font-size: .89rem; }
   .mast nav a { font-size: .845rem; }
   .imprint { font-size: .72rem; letter-spacing: .06em; gap: .65rem; }
   .gallery nav a, .gallery nav a[aria-current] { font-size: .89rem; }
@@ -463,7 +476,7 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
 }
 @media (max-width: 19rem) {
   .gallery nav { grid-template-columns: repeat(2, auto); }
-  .rule-group > summary code { display: none; }
+  .rule-group > summary .short-topics { display: none; }
 }
 @media (max-width: 24rem) and (max-height: 43rem) {
   .opening { padding-top: 1rem; gap: .9rem; }
@@ -931,17 +944,28 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
       <svg class="ferry" viewBox="0 0 240 122" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
      fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65">
   <circle cx="163" cy="54" r="39" fill="#f8ca7f" stroke="none"/>
+  <g class="engraving">
   <path stroke-width="1" d="M163 5v5m16-4-2 6m16 1-4 5m15 6-6 4m12 9-6 2m10 14h-9m7 15-8-2M147 7l2 5m-16 2 4 5"/>
   <path d="M10 83c10-4 25-4 35 0m140-1q9-8 23-8l12-8m-26 18 13-5 19-3M172 37q6-2 11 3 3-7 12-7M196 21q5-2 9 2 3-5 8-5"/>
-  <path d="M42 72h145l-23 24H62Q51 91 42 72Z" fill="currentColor"/>
+  </g>
+  <path class="cabin" d="M42 72h145l-23 24H62Q51 91 42 72Z" fill="currentColor"/>
+  <g class="engraving">
   <path d="M48 77h128m-117 9q5 4 11 5h87m-81-9h10m8 0h10m8 0h10" stroke="#fcf9f1"/>
-  <path d="M61 72V50h104v22zm20-23V34h54v15M57 50h113M77 34h62" fill="#fcf9f1"/>
-  <path d="M70 59h87M90 41h38" stroke-dasharray="4 7" stroke-width="6"/>
-  <path d="M64 66h98m-98 3h98m-74-22h43M147 49V17l19 6-19 5" fill="currentColor"/>
+  </g>
+  <path class="cabin" d="M61 72V50h104v22zm20-23V34h54v15M57 50h113M77 34h62" fill="#fcf9f1"/>
+  <path d="M70 59h87M90 41h38" stroke-dasharray="4 9" stroke-width="6"/>
+  <path d="M64 67h98M147 49V17l19 6-19 5" fill="currentColor"/>
   <path d="M97 33l-4-14h12l3 14ZM90 18h17" fill="currentColor"/>
+  <g class="engraving">
   <path d="M94 14Q89 2 70 9q-9-7-21 1-14-3-24 6 13-4 26 1 12-4 20-1m-23-3q9 2 17-1t18 0"/>
   <path d="M9 94h35m-21 5h60m-36 5h45m-27 6h37m-24 6h44m-33-16h90m-66 5h45m-40 5h59m-20-5h28m-45 10h18m35-16h22m-36-5h51m-31-5h18"/>
   <path stroke-width="1" d="M13 89h26m-8-3h16m-26 17h14m26 12h9m12-7h48m-32-5h18m11 10h19m40-12h12m-22 9h13"/>
+  </g>
+  <g class="small-print" display="none" stroke-width="2.8">
+    <path d="M98 13Q84 3 67 10Q53 3 36 14M170 33Q179 30 185 37Q189 28 199 27"/>
+    <path d="M49 79H174M75 90H147" stroke="#fcf9f1"/>
+    <path d="M13 93H41M34 102H94M108 102H196M182 93H223M73 111H141M153 111H172"/>
+  </g>
 </svg>
 <h3>Give the ferryman a reason to shout</h3>
       <p class="brief">Fictional game. The last ferry leaves at the second bell. The player can cross now or stay to mend the pier overnight. The ferryman has one line.</p>
@@ -1212,6 +1236,7 @@ Switch panel        [Daylight]   [Warm]</code></pre></dd>
     <details open class="rule-group" id="rules-writing">
       <summary><b>Writing</b><span>21 rules</span>
         <span class="topics">Stock phrases, filler and sentence rhythm</span>
+        <span class="short-topics">Word choice</span>
         <code>W001 – W021</code></summary>
       <details class="rule" id="W001" data-category="writing" data-level="warning">
       <summary><code>W001</code><samp>Em dash as default connector</samp>
@@ -1616,6 +1641,7 @@ Switch panel        [Daylight]   [Warm]</code></pre></dd>
     <details open class="rule-group" id="rules-content">
       <summary><b>Content</b><span>6 rules</span>
         <span class="topics">Evidence for claims and the next step for readers</span>
+        <span class="short-topics">Claims &amp; proof</span>
         <code>C001 – C006</code></summary>
       <details class="rule" id="C001" data-category="content" data-level="warning">
       <summary><code>C001</code><samp>Abstract noun doing the work</samp>
@@ -1735,6 +1761,7 @@ Switch panel        [Daylight]   [Warm]</code></pre></dd>
     <details open class="rule-group" id="rules-code">
       <summary><b>Code</b><span>16 rules</span>
         <span class="topics">Redundant comments and errors that go unreported</span>
+        <span class="short-topics">Error handling</span>
         <code>K001 – K016</code></summary>
       <details class="rule" id="K001" data-category="code" data-level="warning">
       <summary><code>K001</code><samp>Narrated comment restating the next line</samp>
@@ -2067,6 +2094,7 @@ except <mark>ValueError</mark> as exc:
     <details open class="rule-group" id="rules-ui">
       <summary><b>UI</b><span>20 rules</span>
         <span class="topics">Type, color, motion and empty states</span>
+        <span class="short-topics">Type &amp; motion</span>
         <code>U001 – U020</code></summary>
       <details class="rule" id="U001" data-category="ui" data-level="error">
       <summary><code>U001</code><samp>Purple-to-blue/violet gradient</samp>
@@ -2454,6 +2482,7 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
     <details open class="rule-group" id="rules-games">
       <summary><b>Games</b><span>8 rules</span>
         <span class="topics">Quests, dialogue and store descriptions</span>
+        <span class="short-topics">Quests &amp; story</span>
         <code>G001 – G008</code></summary>
       <details class="rule" id="G001" data-category="games" data-level="warning">
       <summary><code>G001</code><samp>Fetch/kill/collect quest template</samp>
@@ -2611,6 +2640,7 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
     <details open class="rule-group" id="rules-artifact">
       <summary><b>Artifacts</b><span>5 rules</span>
         <span class="topics">Hidden characters, placeholders and tracking links</span>
+        <span class="short-topics">Hidden text</span>
         <code>A001 – A005</code></summary>
       <details class="rule" id="A001" data-category="artifact" data-level="error">
       <summary><code>A001</code><samp>Invisible / bidi control characters</samp>
@@ -4042,7 +4072,8 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
 </figure>
   <div class="chapter-body">
 <h3>Foundations: the canon under the anti-slop rules</h3>
-<p>Connoisseurship is trained taste. It is not a mood, a palette, or a preference for whatever shipped this quarter. It is the ability to look at a screen, a page, a chart, or a flow and name which established principle it honors or breaks, and why. The anti-slop rules in this library are not new. Almost every one of them is a restatement of work published between 1912 and 2020 by people who studied how humans perceive, decide, remember, and act. AI slop reads as slop largely because unguided generation averages the surface of good design while violating the principles underneath it: equal-weight cards break hierarchy, fake controls break signifiers, twelve KPI tiles break Miller and Tufte at once, and a gradient hero breaks Rams before it breaks taste.</p>
+<p>Connoisseurship is trained taste. It is not a mood, a palette, or a preference for whatever shipped this quarter. It is the ability to look at a screen, a page, a chart, or a flow and name which established principle it honors or breaks, and why.</p>
+<p>The anti-slop rules in this library are not new. Almost every one of them is a restatement of work published between 1912 and 2020 by people who studied how humans perceive, decide, remember, and act. AI slop reads as slop largely because unguided generation averages the surface of good design while violating the principles underneath it: equal-weight cards break hierarchy, fake controls break signifiers, twelve KPI tiles break Miller and Tufte at once, and a gradient hero breaks Rams before it breaks taste.</p>
 <p>This chapter is the reference shelf. Each source is paraphrased, never quoted at length. Each principle is mapped to the anti-slop rule it grounds and to the test that catches its violation: swap, deletion, specificity, cluster, or squint, as defined in <a href="https://github.com/howdycarter/connoisseurship/blob/main/SKILL.md">../SKILL.md</a>. When a rule in another chapter feels arbitrary, the reason is probably here. When a new default appears and no chapter names it yet, check it against this canon first. If it breaks a principle that has held for fifty years, it is slop regardless of how current it looks.</p>
 <p>How to use this chapter:</p>
 <ol>
@@ -5064,10 +5095,15 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
     score.textContent = points;
     get("result").hidden = false;
     compare.disabled = false;
-    const hint = hits.some(hit => hit.end > hit.start) ? " Select a highlight to edit it." : "";
+    const passages = hits.filter(hit => hit.end > hit.start).length;
+    const whole = hits.length - passages;
+    const counts = [];
+    if (passages) counts.push(passages + (passages === 1 ? " text match" : " text matches"));
+    if (whole) counts.push(whole + (whole === 1 ? " finding for the whole draft" : " findings for the whole draft"));
+    const hint = passages ? " Select a highlight to edit it." : "";
     const first = new Set(hits.map(hit => hit.id)).size < hits.length ? " First match per rule." : "";
     status.textContent = hits.length
-      ? hits.length + (hits.length === 1 ? " finding." : " findings.") + first + hint
+      ? counts.join(" and ") + "." + first + hint
       : "No matches. Which detail will your reader act on?";
     // The engine returns line and rule order. Review the draft in reading
     // order, with whole-document findings after the individual passages.

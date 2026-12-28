@@ -196,10 +196,15 @@
     score.textContent = points;
     get("result").hidden = false;
     compare.disabled = false;
-    const hint = hits.some(hit => hit.end > hit.start) ? " Select a highlight to edit it." : "";
+    const passages = hits.filter(hit => hit.end > hit.start).length;
+    const whole = hits.length - passages;
+    const counts = [];
+    if (passages) counts.push(passages + (passages === 1 ? " text match" : " text matches"));
+    if (whole) counts.push(whole + (whole === 1 ? " finding for the whole draft" : " findings for the whole draft"));
+    const hint = passages ? " Select a highlight to edit it." : "";
     const first = new Set(hits.map(hit => hit.id)).size < hits.length ? " First match per rule." : "";
     status.textContent = hits.length
-      ? hits.length + (hits.length === 1 ? " finding." : " findings.") + first + hint
+      ? counts.join(" and ") + "." + first + hint
       : "No matches. Which detail will your reader act on?";
     // The engine returns line and rule order. Review the draft in reading
     // order, with whole-document findings after the individual passages.

@@ -58,6 +58,7 @@ async function playground({page, find, click, fits}) {
   await click("#check-sample");
   await find("#check-findings mark").first().waitFor();
   const sample = await field.inputValue();
+  assert.match(await find("#check-status").innerText(), /5 text matches and 1 finding for the whole draft/);
   const offsets = (await find("#check-findings mark").allTextContents()).map(text => sample.indexOf(text));
   assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b), "highlights should follow draft order");
   const layer = find("#check-highlights");

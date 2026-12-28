@@ -18,12 +18,12 @@ OUTPUT = ROOT / "docs" / "index.html"
 REPO = "https://github.com/howdycarter/connoisseurship/blob/main"
 LABELS = {"ui": "UI", "ux": "UX", "artifact": "Artifacts", "labs": "Skills"}
 GROUP_TOPICS = {
-    "writing": "Stock phrases, filler and sentence rhythm",
-    "content": "Evidence for claims and the next step for readers",
-    "code": "Redundant comments and errors that go unreported",
-    "ui": "Type, color, motion and empty states",
-    "games": "Quests, dialogue and store descriptions",
-    "artifact": "Hidden characters, placeholders and tracking links",
+    "writing": ("Stock phrases, filler and sentence rhythm", "Word choice"),
+    "content": ("Evidence for claims and the next step for readers", "Claims & proof"),
+    "code": ("Redundant comments and errors that go unreported", "Error handling"),
+    "ui": ("Type, color, motion and empty states", "Type & motion"),
+    "games": ("Quests, dialogue and store descriptions", "Quests & story"),
+    "artifact": ("Hidden characters, placeholders and tracking links", "Hidden text"),
 }
 QUESTIONS = {
     "writing": "Could the sentence belong to any author?",
@@ -243,10 +243,12 @@ def sample_score(name, profile="auto"):
 
 def rule_group(key, rules, pairs):
     entries = "\n".join(rule_entry(rule, pairs[rule.id]) for rule in rules)
+    topics, short = GROUP_TOPICS[key]
     return f"""
     <details open class="rule-group" id="rules-{key}">
       <summary><b>{label(key)}</b><span>{len(rules)} rules</span>
-        <span class="topics">{escape(GROUP_TOPICS[key])}</span>
+        <span class="topics">{escape(topics)}</span>
+        <span class="short-topics">{escape(short)}</span>
         <code>{rules[0].id} – {rules[-1].id}</code></summary>
       {entries.lstrip()}
     </details>"""
