@@ -1,5 +1,7 @@
 <p align="center"><img src="assets/connoisseurship-logo.svg" width="540" alt="Connoisseurship, removing AI slop through discernment"></p>
 
+<p align="center"><a href="https://connoisseurship.newton-carter.workers.dev/"><strong>Open the interactive field guide</strong></a></p>
+
 Connoisseurship helps you decide what to cut, what to change and what to keep. **Slopgate** scans local files for recurring patterns. The [review skill](SKILL.md) asks whether those patterns get in the reader’s way.
 
 ## Two drafts, the same score
@@ -26,7 +28,7 @@ python tools/grade.py tools/tests/fixtures/slop-game.md --profile games --min-sc
 
 The first file scores 100. The game listing scores 49. Look for G007 on the promise of “hundreds of hours.” Replace the promise with a moment a player can actually see in the build. Zero as the minimum lets you read the full report without failing the command.
 
-For the **interactive field guide**, open [docs/index.html](docs/index.html) in your local browser. It works offline. On GitHub that link shows the source. Pick a discipline, compare drafts, or search 76 rules for a match and a legitimate exception. Rebuild with `python tools/build_docs.py`.
+In the [live field guide](https://connoisseurship.newton-carter.workers.dev/), [compare ten edits](https://connoisseurship.newton-carter.workers.dev/#gallery) or [search 76 rules](https://connoisseurship.newton-carter.workers.dev/#rules) for a match and a legitimate exception. To use it offline, open `docs/index.html` from your checkout. Rebuild it with `python tools/build_docs.py`.
 
 ## Compare website screenshots
 
