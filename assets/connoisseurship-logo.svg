@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" role="img" aria-labelledby="title desc">
+  <title id="title">Connoisseurship</title>
+  <desc id="desc">A fine wine label for Connoisseurship. Removing AI slop through taste. Established 2026, vintage MMXXVI.</desc>
+
+  <!-- Connoisseurship wine label. Hand-built vector: rules, seal, grape cluster, serif type. -->
+  <defs>
+    <path id="sealArc" d="M 600,268 m -91,0 a 91,91 0 1,1 182,0 a 91,91 0 1,1 -182,0"/>
+    <style>
+      .serif { font-family: Georgia, "Times New Roman", "Noto Serif Display", serif; }
+      .navy { fill: #1b2a4a; }
+      .burgundy { fill: #6e2434; }
+      .gold { fill: #a98748; }
+    </style>
+  </defs>
+
+  <!-- Cream label stock -->
+  <rect x="0" y="0" width="1200" height="860" fill="#f6eedd"/>
+
+  <!-- Double-rule border -->
+  <rect x="36" y="36" width="1128" height="788" fill="none" stroke="#1b2a4a" stroke-width="2.5"/>
+  <rect x="48" y="48" width="1104" height="764" fill="none" stroke="#a98748" stroke-width="1"/>
+  <circle cx="48" cy="48" r="3.5" fill="#a98748"/>
+  <circle cx="1152" cy="48" r="3.5" fill="#a98748"/>
+  <circle cx="48" cy="812" r="3.5" fill="#a98748"/>
+  <circle cx="1152" cy="812" r="3.5" fill="#a98748"/>
+
+  <!-- Eyebrow -->
+  <line x1="372" y1="102" x2="500" y2="102" stroke="#a98748" stroke-width="1"/>
+  <line x1="700" y1="102" x2="828" y2="102" stroke="#a98748" stroke-width="1"/>
+  <text class="serif navy" x="604" y="110" text-anchor="middle" font-size="19" font-weight="600" letter-spacing="8">EST. 2026</text>
+
+  <!-- Seal -->
+  <g>
+    <circle cx="600" cy="268" r="112" fill="#fbf6e9" stroke="#1b2a4a" stroke-width="2"/>
+    <circle cx="600" cy="268" r="104" fill="none" stroke="#a98748" stroke-width="1"/>
+    <circle cx="600" cy="268" r="78" fill="none" stroke="#6e2434" stroke-width="1"/>
+    <text class="serif navy" font-size="14.5" font-weight="600" letter-spacing="3.9">
+      <textPath href="#sealArc" startOffset="2">DISCERNMENT &#183; TASTE &#183; CRAFT &#183; JUDGMENT &#183;</textPath>
+    </text>
+
+    <!-- Stem, leaves, tendril -->
+    <path d="M 600,224 C 601,212 607,204 618,199" fill="none" stroke="#6e2434" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 604,216 C 616,201 633,197 643,203 C 638,218 619,224 604,216 Z" fill="#1b2a4a"/>
+    <path d="M 608,214 C 619,207 631,204 640,204" fill="none" stroke="#a98748" stroke-width="1.2"/>
+    <path d="M 596,216 C 584,201 567,197 557,203 C 562,218 581,224 596,216 Z" fill="#a98748"/>
+    <path d="M 592,214 C 581,207 569,204 560,204" fill="none" stroke="#f6eedd" stroke-width="1.2"/>
+    <path d="M 618,199 C 628,195 634,201 631,208 C 629,213 623,212 624,206" fill="none" stroke="#a98748" stroke-width="1.6" stroke-linecap="round"/>
+
+    <!-- Grape cluster -->
+    <g stroke="#fbf6e9" stroke-width="1.6">
+      <circle cx="576" cy="230" r="13" fill="#6e2434"/>
+      <circle cx="600" cy="230" r="13" fill="#1b2a4a"/>
+      <circle cx="624" cy="230" r="13" fill="#6e2434"/>
+      <circle cx="564" cy="253" r="13" fill="#1b2a4a"/>
+      <circle cx="588" cy="253" r="13" fill="#7d2c3e"/>
+      <circle cx="612" cy="253" r="13" fill="#6e2434"/>
+      <circle cx="636" cy="253" r="13" fill="#1b2a4a"/>
+      <circle cx="576" cy="276" r="13" fill="#7d2c3e"/>
+      <circle cx="600" cy="276" r="13" fill="#6e2434"/>
+      <circle cx="624" cy="276" r="13" fill="#7d2c3e"/>
+      <circle cx="588" cy="298" r="12" fill="#1b2a4a"/>
+      <circle cx="612" cy="298" r="12" fill="#6e2434"/>
+      <circle cx="600" cy="319" r="11" fill="#7d2c3e"/>
+    </g>
+    <g fill="#f6eedd" opacity="0.38">
+      <circle cx="583" cy="248" r="3"/>
+      <circle cx="607" cy="271" r="3"/>
+      <circle cx="595" cy="314" r="2.6"/>
+    </g>
+  </g>
+
+  <!-- Flanking diamonds -->
+  <path d="M 428,256 L 440,268 L 428,280 L 416,268 Z" fill="none" stroke="#a98748" stroke-width="1.4"/>
+  <circle cx="428" cy="268" r="2.4" fill="#6e2434"/>
+  <path d="M 772,256 L 784,268 L 772,280 L 760,268 Z" fill="none" stroke="#a98748" stroke-width="1.4"/>
+  <circle cx="772" cy="268" r="2.4" fill="#6e2434"/>
+  <line x1="300" y1="268" x2="398" y2="268" stroke="#a98748" stroke-width="1"/>
+  <line x1="802" y1="268" x2="900" y2="268" stroke="#a98748" stroke-width="1"/>
+
+  <!-- Wordmark -->
+  <text class="serif navy" x="605" y="480" text-anchor="middle" font-size="72" font-weight="600" letter-spacing="9">CONNOISSEURSHIP</text>
+
+  <!-- Rule with center diamond -->
+  <line x1="300" y1="514" x2="562" y2="514" stroke="#a98748" stroke-width="1.2"/>
+  <line x1="638" y1="514" x2="900" y2="514" stroke="#a98748" stroke-width="1.2"/>
+  <path d="M 600,502 L 612,514 L 600,526 L 588,514 Z" fill="#6e2434"/>
+  <circle cx="576" cy="514" r="2.4" fill="#a98748"/>
+  <circle cx="624" cy="514" r="2.4" fill="#a98748"/>
+
+  <!-- Tagline -->
+  <text class="serif burgundy" x="604" y="566" text-anchor="middle" font-size="24" font-weight="600" letter-spacing="7">REMOVING AI SLOP THROUGH TASTE</text>
+  <text class="serif" x="600" y="610" text-anchor="middle" font-size="21" font-style="italic" fill="#3d4a66">Discernment, applied to everything generated.</text>
+
+  <!-- Vintage band -->
+  <line x1="180" y1="652" x2="1020" y2="652" stroke="#1b2a4a" stroke-width="1"/>
+  <line x1="440" y1="670" x2="440" y2="730" stroke="#a98748" stroke-width="1"/>
+  <line x1="760" y1="670" x2="760" y2="730" stroke="#a98748" stroke-width="1"/>
+
+  <text class="serif gold" x="312" y="690" text-anchor="middle" font-size="13" font-weight="600" letter-spacing="4">VINTAGE</text>
+  <text class="serif navy" x="312" y="722" text-anchor="middle" font-size="23" font-weight="600" letter-spacing="3">MMXXVI</text>
+
+  <text class="serif gold" x="602" y="690" text-anchor="middle" font-size="13" font-weight="600" letter-spacing="4">BATCH</text>
+  <text class="serif navy" x="600" y="722" text-anchor="middle" font-size="23" font-weight="600" letter-spacing="3">No. 001</text>
+
+  <text class="serif gold" x="892" y="690" text-anchor="middle" font-size="13" font-weight="600" letter-spacing="4">FINISH</text>
+  <text class="serif navy" x="892" y="722" text-anchor="middle" font-size="23" font-weight="600" letter-spacing="3">BY HAND</text>
+
+  <!-- Footer -->
+  <text class="serif" x="603" y="782" text-anchor="middle" font-size="14" font-weight="600" letter-spacing="5" fill="#3d4a66">SMALL BATCH &#183; NO GENERIC OUTPUT &#183; SERVE WITH JUDGMENT</text>
+</svg>
