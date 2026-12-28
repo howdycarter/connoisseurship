@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Review generic writing, interfaces and code with annotated edits and a searchable index of Slopgate rules.">
+  <meta name="description" content="Compare two perfect scores, explore ten annotated edits and look up Slopgate rules in this field guide to editing AI drafts.">
   <title>Connoisseurship · A field guide to editing AI drafts</title>
   <style>$styles</style>
 </head>
@@ -14,9 +14,9 @@
       <a class="brand" href="#top"><img alt="Connoisseurship" width="220" height="52" src="$wordmark"></a>
       <nav aria-label="Field guide">
         <a href="#gallery">Examples</a>
-        <a href="#rules">Rules</a>
+        <a href="#rules">$rule_count rules</a>
         <a href="#chapters">Chapters</a>
-        <a href="#install">Install</a>
+        <a href="#install">Setup</a>
         <a class="github" href="https://github.com/howdycarter/connoisseurship">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -27,17 +27,21 @@
         <div class="intro">
           <img alt="" width="224" height="48" src="$barrel">
           <h1>What a perfect score misses</h1>
-          <p>Slopgate flags generic patterns in writing, code and design. Both drafts here pass every writing check. Which would you send to the billing team?</p>
+          <p>Both drafts pass Slopgate’s writing checks. Which would you send to the billing team?</p>
         </div>
         <section class="ledger" aria-label="Sample invoice comparison">
-          <div class="ledger-head"><b>March invoices</b><span>Slopgate</span></div>
-          <div class="draft"><b>A</b><p>$before</p><span>$before_score<small>/100</small></span></div>
-          <div class="draft"><b>B</b><p>$after</p><span>$after_score<small>/100</small></span></div>
-          <details id="verdict">
-            <summary><span class="closed-label">Reveal the edit</span><span class="open-label">Hide the edit</span></summary>
-            <p>Send B. The timing shows what changed. The last sentence tells the team to expect late refunds. Those facts matter even when the score stays still.</p>
-            <a href="$repo/tools/tests/fixtures/clean.md">Read the sample invoice notes</a>
-          </details>
+          <div class="ledger-head"><b>March invoices</b><span>Slopgate score</span></div>
+          <div class="draft"><b>A</b><span class="message">$before</span><span class="score">$before_score<small>/100</small></span></div>
+          <div class="draft"><b>B</b><span class="message">$after</span><span class="score">$after_score<small>/100</small></span></div>
+          <div id="verdict" aria-live="polite">
+            <p id="prompt" hidden>Choose A or B to see the editor’s notes.</p>
+            <details>
+              <summary>Reveal the edit</summary>
+              <p><strong id="decision">Send B.</strong> The team can see how much time they saved and what to tell anyone waiting on a refund.</p>
+              <a href="#example-ferry-bell">Try the ferry scene →</a>
+              <a href="$repo/tools/tests/fixtures/clean.md">Invoice notes</a>
+            </details>
+          </div>
         </section>
       </div>
     </div>
@@ -48,22 +52,65 @@
         <div class="edits">$examples</div>
       </div>
     </section>
+    <section class="wrap block" id="rules" aria-labelledby="rules-heading">
+      <h2 id="rules-heading">Find a rule</h2>
+      <p class="lead">Compare a flagged phrase with an exception.</p>
+      <div class="search-tools">
+        <form id="filters" role="search" aria-label="Find a rule" hidden autocomplete="off">
+          <label class="query"><span>Search rules and examples</span>
+            <input type="search" name="search" placeholder="Search by phrase or ID" enterkeyhint="search">
+          </label>
+          <button type="button" id="more" aria-controls="refine" aria-expanded="false">Filters</button>
+          <div id="refine">
+            <label>Category<select name="category"><option value="">All categories</option>$categories</select></label>
+            <label>Severity<select name="level">
+              <option value="">All severities</option>
+              <option value="error">Error</option>
+              <option value="warning">Warning</option>
+              <option value="advisory">Advisory</option>
+            </select></label>
+          </div>
+          <div class="result-line">
+            <span id="matches" role="status">$rule_count rules</span>
+            <button type="reset" class="quiet" hidden>Clear filters</button>
+          </div>
+        </form>
+      </div>
+      <div id="catalog">$catalog</div>
+      <p class="references"><a href="#rules">Back to search</a><a href="$repo/docs/SCORING.md">Slopgate $version scoring</a></p>
+    </section>
+    <section class="wrap block" id="chapters" aria-labelledby="chapters-heading">
+      <h2 id="chapters-heading">Pick a chapter</h2>
+      <p class="lead">Start with a question. All ten chapters work offline.</p>
+      <div class="chapters">$chapters</div>
+      <p class="references">
+        <a href="$repo/SKILL.md">Review method</a>
+        <a href="$repo/docs/BENCHMARK.md">Skill benchmark</a>
+        <a href="$repo/corpus/README.md">Source inventory</a>
+      </p>
+    </section>
     <section class="dark" id="install" aria-labelledby="install-heading">
       <div class="wrap block setup">
         <div>
-          <h2 id="install-heading">Try Slopgate</h2>
-          <p>From a <a href="https://github.com/howdycarter/connoisseurship">local checkout</a>, run the scanner with Python. It checks local files offline using the standard library.</p>
-          <p>The game example deliberately fails. It reads like a store page that could sell a hundred different games.</p>
+          <h2 id="install-heading">Try Slopgate locally</h2>
+          <p>Run these commands from the root of a <a href="https://github.com/howdycarter/connoisseurship">local checkout</a>. The scanner uses the Python standard library and works offline.</p>
+          <p>The game listing should fail. Look for <a href="#G007">G007</a> on the promise of “hundreds of hours.”</p>
           <p class="references"><a href="$repo/docs/GRADING.md">CLI guide</a>
             <a href="$repo/docs/PROFILES.md">Project profiles</a>
             <a href="$repo/docs/ACTION.md">GitHub Action</a></p>
         </div>
         <div class="commands">
-          <h3>Check sample files</h3>
-          <pre><code>python tools/slopgate.py tools/tests/fixtures/clean.md
-python tools/slopgate.py --profile games tools/tests/fixtures/slop-game.md</code></pre>
+          <h3>Check a sample file</h3>
+          <div class="command">
+            <div>Clean sample · $clean_score/100<button class="quiet" type="button" hidden>Copy</button></div>
+            <pre><code>python tools/slopgate.py tools/tests/fixtures/clean.md</code></pre>
+          </div>
+          <div class="command">
+            <div>Game listing · $game_score/100<button class="quiet" type="button" hidden>Copy</button></div>
+            <pre><code>python tools/slopgate.py --profile games tools/tests/fixtures/slop-game.md</code></pre>
+          </div>
           <h3>Preview a skill install</h3>
-          <p>Set the path to an existing project. This preview lists the files it would install.</p>
+          <p>Replace <code>../my-project</code> with an existing project path. This preview lists the files it would install.</p>
           <label for="host" hidden>Assistant</label>
           <select id="host" hidden>
             <option value="codex">Codex</option>
@@ -71,49 +118,20 @@ python tools/slopgate.py --profile games tools/tests/fixtures/slop-game.md</code
             <option value="gemini">Gemini CLI</option>
             <option value="copilot">GitHub Copilot</option>
           </select>
-          <pre aria-live="polite"><code>python tools/install_skill.py <span id="client">codex</span> --project ../my-project --dry-run</code></pre>
+          <div class="command">
+            <div>Preview only<button class="quiet" type="button" hidden>Copy</button></div>
+            <pre aria-live="polite"><code>python tools/install_skill.py <span id="client">codex</span> --project ../my-project --dry-run</code></pre>
+          </div>
           <a href="$repo/docs/INSTALL.md">Install the skill in your editor</a>
         </div>
       </div>
-    </section>
-    <section class="wrap block" id="chapters" aria-labelledby="chapters-heading">
-      <h2 id="chapters-heading">Pick a chapter</h2>
-      <p class="lead">Start with a question. Each chapter opens on GitHub.</p>
-      <ul class="chapters">$chapters</ul>
-      <p class="references">
-        <a href="$repo/SKILL.md">Review method</a>
-        <a href="$repo/docs/BENCHMARK.md">Skill benchmark</a>
-        <a href="$repo/corpus/README.md">Source inventory</a>
-      </p>
-    </section>
-    <section class="wrap block" id="rules" aria-labelledby="rules-heading">
-      <h2 id="rules-heading">Rule index</h2>
-      <p class="lead">Open a rule to compare a match with an exception. The points and caps follow <a href="$repo/docs/SCORING.md">Slopgate $version</a>.</p>
-      <form id="filters" role="search" aria-label="Find a rule" hidden>
-        <label>Search rules and examples
-          <input type="search" name="search" placeholder="Try “ferry” or “W002”" autocomplete="off">
-        </label>
-        <label>Category<select name="category"><option value="">All categories</option>$categories</select></label>
-        <label>Severity<select name="level">
-          <option value="">All severities</option>
-          <option value="error">Error</option>
-          <option value="warning">Warning</option>
-          <option value="advisory">Advisory</option>
-        </select></label>
-        <button type="reset">Clear filters</button>
-      </form>
-      <div class="result-line">
-        <span id="matches" role="status">$rule_count rules</span>
-        <a href="#top">Back to top</a>
-      </div>
-      <div id="catalog">$catalog</div>
     </section>
   </main>
   <footer class="dark">
     <div class="wrap">
       <span>Connoisseurship</span>
       <a href="$repo/LICENSE">MIT license</a>
-      <a href="#rules">Back to filters</a>
+      <a href="#rules">Back to search</a>
       <a href="#top">Back to top</a>
     </div>
   </footer>

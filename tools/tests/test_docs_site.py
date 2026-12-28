@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 import io
 import json
 from pathlib import Path
+import re
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -12,6 +13,7 @@ from unittest.mock import patch
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
 import build_docs
+import guide_chapters
 import slopgate
 
 
@@ -80,6 +82,27 @@ class GuideTests(unittest.TestCase):
         self.assertEqual([tag for tag, _ in sample.tags], ["pre", "code"])
 
     def test_guide_meets_its_own_ui_gate(self):
-        scan = slopgate.scan_document("index.html", self.html, profile="ui", config={})
+        # The reference chapters quote the very patterns the scanner flags.
+        # Exclude the text of exact reproductions of those sources. Keep the
+        # markup, checklist controls, navigation and the guide's own copy.
+        interface = self.html
+        paths = {f"{key}.md": key for key in build_docs.QUESTIONS}
+        for filename in paths:
+            text = (build_docs.ROOT / "chapters" / filename).read_text(encoding="utf-8")
+            chapter = "\n".join(guide_chapters.chapter_blocks(text, paths, build_docs.REPO))
+            self.assertEqual(interface.count(chapter), 1, filename)
+            markup = re.sub(r">[^<]*<", "><", chapter)
+            interface = interface.replace(chapter, markup, 1)
+        scan = slopgate.scan_document("index.html", interface, profile="ui", config={})
         self.assertGreaterEqual(scan.score, 90, scan.findings)
         self.assertFalse([f for f in scan.findings if f.severity == "error"])
+
+    def test_reading_order_and_sample_results(self):
+        ids = [a["id"] for tag, a in self.page.tags if tag == "section" and "id" in a]
+        self.assertEqual(ids, ["gallery", "rules", "chapters", "install"])
+        self.assertIn("Clean sample · 100/100", self.html)
+        self.assertIn("Game listing · 49/100", self.html)
+        self.assertIn("<mark>nine minutes, down from 41</mark>", self.html)
+        self.assertIn("<mark>a day late</mark>", self.html)
+        self.assertEqual(self.html.count('class="draft"'), 2)
+        self.assertEqual(self.html.count('class="command"'), 3)

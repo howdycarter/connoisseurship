@@ -25,6 +25,19 @@ python tools/slopgate.py README.md --min-score 90
 
 Each builder supports `--check` for a read-only comparison. Include the generated files with the change. Inspect the guide at narrow and wide widths, check the filters with a keyboard and open it with JavaScript disabled. Report what you tested and what you could not verify. Some test fixtures deliberately fail the linter. Keep those failures meaningful.
 
+## Test the field guide in Chrome
+
+With Node.js 20 or newer and Chrome installed, run these optional checks from the repository root.
+
+```sh
+npm ci --prefix tools/tests/browser
+npm test --prefix tools/tests/browser
+```
+
+The tests open the standalone file at desktop and phone sizes, exercise history and filters, run accessibility checks and repeat key tasks with JavaScript disabled. After deployment, run `npm test --prefix tools/tests/browser -- --live` to check the public site against the local build.
+
+The guide includes chapters that quote the patterns Slopgate detects. A scan of the entire HTML file reports those passages. The UI test in `tools/tests/test_docs_site.py` verifies that each chapter matches its source, then excludes the reproduced text from the score while retaining its HTML controls.
+
 ## Publish the field guide
 
 Commit the rebuilt `docs/index.html` with its sources. On each push to `main`, [GitHub Actions](.github/workflows/checks.yml) waits for the Linux and Windows checks, publishes only that file to [Cloudflare](https://connoisseurship.newton-carter.workers.dev/), then compares the live HTML with the checked commit. Pull requests run the checks without deploying.
