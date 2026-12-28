@@ -1,0 +1,52 @@
+{
+  "brand": "Connoisseurship grading",
+  "taste_rules": "Chris Carter",
+  "target": "https://raw.githubusercontent.com/howdycarter/connoisseurship/main/README.md",
+  "vintage": "2026",
+  "score": 98,
+  "grade": "A",
+  "flags": {
+    "error": 0,
+    "warning": 1,
+    "advisory": 0
+  },
+  "flags_total": 1,
+  "files_graded": 1,
+  "files": [
+    {
+      "path": "https://raw.githubusercontent.com/howdycarter/connoisseurship/main/README.md",
+      "score": 98,
+      "grade": "A",
+      "categories": [
+        "writing",
+        "content",
+        "artifact"
+      ],
+      "metrics": {
+        "words": 416,
+        "lines": 44,
+        "findings": 1,
+        "distinct_rules": 1,
+        "em_dashes_per_1000_words": 0.0,
+        "sentence_length_stdev": 3.78,
+        "specific_markers": 14
+      },
+      "suppressed": 0,
+      "findings": [
+        {
+          "rule_id": "W002",
+          "category": "writing",
+          "severity": "warning",
+          "path": "https://raw.githubusercontent.com/howdycarter/connoisseurship/main/README.md",
+          "line": 5,
+          "column": 118,
+          "excerpt": "Generated work fails in a specific way. It samples the median. Purple gradient, Inter, three identical cards. Delve, tap",
+          "title": "Stock AI vocabulary",
+          "fix": "Replace with a plain verb or delete. Leverage becomes use.",
+          "source": "writing: vocabulary tells",
+          "fingerprint": "86ba3d650f406103"
+        }
+      ]
+    }
+  ]
+}
