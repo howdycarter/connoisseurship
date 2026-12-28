@@ -1,4 +1,5 @@
 import json, os, subprocess, sys, tempfile, unittest
+from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 GRADE = os.path.join(HERE, "..", "grade.py")
 
@@ -46,27 +47,28 @@ class Grade(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             badge = os.path.join(d, "badge.json")
             p = run("Plain words.\n", extra=("--badge", badge))
-            self.assertEqual(json.load(open(badge))["label"], "connoisseurship")
+            self.assertEqual(json.loads(Path(badge).read_text(encoding="utf-8"))["label"], "connoisseurship")
 
     def test_missing_target_exit_2(self):
         p = subprocess.run([sys.executable, GRADE, "/no/such/path"],
                            capture_output=True, text=True)
         self.assertEqual(p.returncode, 2)
 
-if __name__ == "__main__":
-    unittest.main()
-
 class Methodology(unittest.TestCase):
     def test_categories_top_moves_chart(self):
         p = run("In today's fast-paced world, we delve into a seamless tapestry.\n")
         r = json.loads(p.stdout)
         self.assertIn("writing", r["categories"])
-        self.assertEqual(r["methodology"]["severity_points"]["error"], 8)
+        self.assertEqual(r["methodology"]["rule_deduction"], "weight * min(occurrences, cap)")
         self.assertTrue(r["top_5_moves"])
         m = r["top_5_moves"][0]
-        for k in ("locations","before","after","effort","score_gain_estimate"):
+        for k in ("locations","before","after","score_gain_estimate"):
             self.assertIn(k, m)
         with tempfile.TemporaryDirectory() as d:
             chart = os.path.join(d, "chart.svg")
             run("Plain words.\n", extra=("--chart", chart))
-            self.assertIn("<svg", open(chart).read())
+            self.assertIn("<svg", Path(chart).read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

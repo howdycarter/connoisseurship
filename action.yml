@@ -1,62 +1,98 @@
 name: Connoisseurship grading
-description: Grade a file, directory, repo, or URL by Chris Carter taste rules. Wine-label report, score /100, grade A-F, flags by severity, fix per flag.
+description: Review a file, directory or URL with Slopgate. One scan produces a summary, JSON, Markdown, SARIF, a badge and a chart.
 author: Chris Carter
 branding:
   icon: award
-  color: purple
+  color: orange
 inputs:
   target:
-    description: File, directory, repo path, or URL to grade
+    description: File, directory or trusted HTTP(S) URL to grade
     required: false
-    default: .
+    default: "."
+  profile:
+    description: Built-in or project profile. Auto uses project routes and file types.
+    required: false
+    default: auto
   min-score:
-    description: Fail below this score
+    description: Fail below this integer from 0 to 100. Zero keeps the score advisory.
     required: false
-    default: "80"
+    default: "0"
   comment:
-    description: Post or update the wine-label report as a PR comment
+    description: Post or update a short score comment on same-repository pull requests
     required: false
-    default: "true"
+    default: "false"
 outputs:
   score:
-    description: Score /100
+    description: Overall score out of 100
     value: ${{ steps.grade.outputs.score }}
   grade:
-    description: Grade A-F
+    description: Letter grade from A to F
     value: ${{ steps.grade.outputs.grade }}
+  passed:
+    description: Whether the score meets the minimum
+    value: ${{ steps.grade.outputs.passed }}
+  report-dir:
+    description: Absolute path to this run's report bundle on the runner
+    value: ${{ steps.grade.outputs.report-dir }}
 runs:
   using: composite
   steps:
-    - id: grade
-      shell: bash
+    - name: Grade once and write the job summary
+      id: grade
+      shell: python
+      env:
+        TARGET: ${{ inputs.target }}
+        PROFILE: ${{ inputs.profile }}
+        MIN_SCORE: ${{ inputs.min-score }}
+        PYTHONUTF8: "1"
+        PYTHONDONTWRITEBYTECODE: "1"
       run: |
-        python3 "${{ github.action_path }}/tools/grade.py" "${{ inputs.target }}" \
-          --format json --out connoisseurship-report.json \
-          --badge connoisseurship-badge.json --min-score 0 || true
-        python3 "${{ github.action_path }}/tools/grade.py" "${{ inputs.target }}" \
-          --format markdown --out connoisseurship-report.md --min-score 0 || true
-        python3 "${{ github.action_path }}/tools/grade.py" "${{ inputs.target }}" \
-          --format sarif --out connoisseurship.sarif --min-score 0 || true
-        SCORE=$(python3 -c "import json;print(json.load(open('connoisseurship-report.json'))['score'])")
-        GRADE=$(python3 -c "import json;print(json.load(open('connoisseurship-report.json'))['grade'])")
-        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
-        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
-        cat connoisseurship-report.md >> "$GITHUB_STEP_SUMMARY"
-        if [ "$SCORE" -lt "${{ inputs.min-score }}" ]; then
-          echo "::error::Connoisseurship grade $GRADE ($SCORE/100) below ${{ inputs.min-score }}"
-          exit 1
-        fi
-    - if: inputs.comment == 'true' && github.event_name == 'pull_request'
-      uses: actions/github-script@v7
+        import os, runpy
+        from pathlib import Path
+        path = Path(os.environ["GITHUB_ACTION_PATH"]) / "tools" / "action_runner.py"
+        runpy.run_path(str(path), run_name="__main__")
+
+    - name: Update the optional pull request comment
+      if: >-
+        inputs.comment == 'true' && github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor != 'dependabot[bot]'
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        SCORE: ${{ steps.grade.outputs.score }}
+        GRADE: ${{ steps.grade.outputs.grade }}
+        FILES: ${{ steps.grade.outputs.files }}
+        FLAGS: ${{ steps.grade.outputs.flags }}
+        MIN_SCORE: ${{ inputs.min-score }}
+        PASSED: ${{ steps.grade.outputs.passed }}
       with:
         script: |
-          const fs = require('fs');
+          const {SCORE, GRADE, FILES, FLAGS, MIN_SCORE, PASSED} = process.env;
           const marker = '<!-- connoisseurship-grade -->';
-          const body = marker + '\n' + fs.readFileSync('connoisseurship-report.md', 'utf8');
-          const {data: comments} = await github.rest.issues.listComments({
-            ...context.repo, issue_number: context.issue.number});
-          const mine = comments.find(c => c.body.includes(marker));
-          if (mine) await github.rest.issues.updateComment({
-            ...context.repo, comment_id: mine.id, body});
-          else await github.rest.issues.createComment({
-            ...context.repo, issue_number: context.issue.number, body});
+          const decision = Number(MIN_SCORE) === 0 ? 'Advisory' :
+            (PASSED === 'true' ? 'Passed' : 'Below minimum') + ' (' + MIN_SCORE + ')';
+          const url = process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY +
+            '/actions/runs/' + process.env.GITHUB_RUN_ID;
+          const body = marker + '\n**Connoisseurship ' + GRADE + ' (' + SCORE + '/100)** · ' +
+            decision + '\n\nFiles graded: ' + FILES + ' · Flags: ' + FLAGS +
+            ' · [View job summary](' + url + ')';
+          const issue = {...context.repo, issue_number: context.issue.number};
+          const comments = await github.paginate(github.rest.issues.listComments,
+            {...issue, per_page: 100});
+          const prior = comments.find(c => c.user?.login === 'github-actions[bot]' &&
+            c.user.type === 'Bot' && c.body?.startsWith(marker + '\n'));
+          if (!prior) {
+            await github.rest.issues.createComment({...issue, body});
+          } else if (prior.body !== body) {
+            await github.rest.issues.updateComment({...context.repo, comment_id: prior.id, body});
+          }
+
+    - name: Enforce the requested minimum after reporting
+      if: always() && steps.grade.outcome == 'success' && steps.grade.outputs.passed == 'false'
+      shell: python
+      env:
+        SCORE: ${{ steps.grade.outputs.score }}
+        MIN_SCORE: ${{ inputs.min-score }}
+      run: |
+        import os
+        raise SystemExit(f"Connoisseurship score {os.environ['SCORE']} is below {os.environ['MIN_SCORE']}.")

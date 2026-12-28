@@ -1,276 +1,271 @@
 #!/usr/bin/env python3
-"""Connoisseurship grading: Chris Carter taste rules, wine-label report.
-
-Grades a file, directory, repo path, or URL. Engine: slopgate.py beside
-this file (76 rules). This layer is the brand: score /100, grade A-F,
-flags by severity (error, warning, advisory), a fix for every flag,
-and a wine-label markdown report. No website. Results generate
-themselves: CLI locally, GitHub Action in CI, PR comment, badge.
-
-Usage:
-  python3 tools/grade.py <path-or-url> [--format markdown|json|sarif]
-                         [--out FILE] [--badge FILE] [--min-score 80]
-Exit: 0 pass, 1 below min-score, 2 usage/IO error.
-"""
+"""Grade one input snapshot. Local grading uses only the standard library."""
 from __future__ import annotations
-import argparse, html, json, os, re, subprocess, sys, tempfile
-import urllib.request
+
+import argparse
 from collections import Counter, defaultdict
-from datetime import date
+from http.client import HTTPException
+import json
+from pathlib import Path
+import re
+import sys
+from urllib.parse import urlsplit
+import urllib.request
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ENGINE = os.path.join(HERE, "slopgate.py")
+if __package__:
+    from . import slopgate as engine
+else:
+    import slopgate as engine
+
+BANDS = {"A": "Serve it", "B": "Minor notes", "C": "Review the notes",
+         "D": "Rework the draft", "F": "Revisit the direction"}
 SEVERITIES = ("error", "warning", "advisory")
-TASTING = {  # Chris taste rules, in his register
-    "error": "Corked. Fix before it ships.",
-    "warning": "Off note. A connoisseur catches it.",
-    "advisory": "Finish. Polish, not rescue.",
-}
-
-def grade_letter(score: int) -> str:
-    return "A" if score >= 90 else "B" if score >= 80 else \
-           "C" if score >= 65 else "D" if score >= 50 else "F"
+CATEGORIES = tuple(dict.fromkeys(rule.category for rule in engine.RULES))
+MAX_URL_BYTES = 2_000_000
+BUNDLE = {"json": "connoisseurship-report.json", "markdown": "connoisseurship-report.md",
+          "sarif": "connoisseurship.sarif", "badge": "connoisseurship-badge.json",
+          "chart": "score-chart.svg"}
 
 
-# --- Scientific scoring methodology (docs/SCORING.md) ---
-CATEGORY_WEIGHTS = {"writing":0.20,"ui":0.15,"ux":0.15,"games":0.15,
-                    "code":0.15,"content":0.10,"brand":0.10}
-SEVERITY_POINTS = {"error":8,"warning":3,"advisory":1}  # multipliers x base 1
-GRADE_BANDS = [(90,"A","Serve it"),(80,"B","Good bottle, minor notes"),
-               (65,"C","Drinkable, fix the notes"),(50,"D","Corked risk"),
-               (0,"F","Pour it out, rebuild")]
-CAT_MAP = {"artifact":"brand"}
-def _cat(c): return CAT_MAP.get(c,c)
-def category_ratings(data, findings):
-    applicable=set()
-    for f in data["files"]:
-        for c in f.get("categories",[]): applicable.add(_cat(c))
-    # ux shares ui evidence; brand shares artifact/content evidence
-    if "ui" in applicable: applicable.add("ux")
-    out={}
-    for cat,w in CATEGORY_WEIGHTS.items():
-        group=[f for f in findings if _cat(f["category"])==cat or (cat=="ux" and f["category"]=="ui")]
-        if cat not in applicable and not group:
-            out[cat]={"weight":w,"score":None,"grade":None,"flags":0,
-                      "confidence":"not graded","note":"no applicable input"}
-            continue
-        # per-rule cap: first 3 hits full, then half, prevents one habit dominating
-        by_rule=Counter(f["rule_id"] for f in group); deduction=0.0
-        seen=Counter()
-        for f in group:
-            seen[f["rule_id"]]+=1
-            deduction+=SEVERITY_POINTS[f["severity"]]*(1 if seen[f["rule_id"]]<=3 else 0.5)
-        distinct=len(by_rule)
-        cluster=max(0,distinct-2)*2  # cluster penalty: 3+ distinct rules
-        score=max(0,round(100-deduction-cluster))
-        conf="high" if len(data["files"])>=3 else "medium" if group else "low"
-        out[cat]={"weight":w,"score":score,"grade":grade_letter(score),
-                  "flags":len(group),"distinct_rules":distinct,
-                  "cluster_penalty":cluster,"confidence":conf}
-    return out
-def top_moves(findings, limit=5):
-    groups=defaultdict(list)
-    for f in findings: groups[(f["rule_id"],f["title"])].append(f)
-    moves=[]
-    for (rid,title),g in groups.items():
-        gain=sum(SEVERITY_POINTS[f["severity"]] for f in g[:3]) +              sum(SEVERITY_POINTS[f["severity"]]*0.5 for f in g[3:])
-        effort="S (<30 min)" if len(g)<=2 else "M (half day)" if len(g)<=8 else "L (1+ day)"
-        moves.append({"rule_id":rid,"title":title,"severity":g[0]["severity"],
-          "count":len(g),"score_gain_estimate":round(gain,1),"effort":effort,
-          "locations":[f"{f['path']}:{f['line']}" for f in g[:10]],
-          "before":g[0]["excerpt"].strip()[:200],"after":g[0]["fix"],
-          "priority":round(gain/{"S":1,"M":3,"L":8}[effort[0]],2)})
-    return sorted(moves,key=lambda m:-m["priority"])[:limit]
-def render_svg(r):
-    cats=[(k,v) for k,v in r["categories"].items() if v["score"] is not None]
-    h=70+len(cats)*34
-    rows=[]
-    for i,(k,v) in enumerate(cats):
-        y=58+i*34; w=int(v["score"]*3.4)
-        color="#722F37" if v["score"]<65 else "#B9975B" if v["score"]<90 else "#2E5E3A"
-        rows.append(f'<text x="20" y="{y+15}" font-family="Georgia" font-size="14">{k}</text>'
-          f'<rect x="110" y="{y}" width="340" height="18" fill="#EEE6D6"/>'
-          f'<rect x="110" y="{y}" width="{w}" height="18" fill="{color}"/>'
-          f'<text x="460" y="{y+15}" font-family="Georgia" font-size="14">{v["score"]} {v["grade"]}</text>')
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="560" height="%d">'
-      '<rect width="100%%" height="100%%" fill="#FBF6EA"/>'
-      '<text x="20" y="32" font-family="Georgia" font-size="20">Connoisseurship %s %d/100</text>%s</svg>'
-      % (h,r["grade"],r["score"],"".join(rows)))
+def fetch_url(url):
+    """Keep source lines and markup so the same static checks run on files and URLs."""
+    parts = urlsplit(url)
+    if not parts.hostname or parts.username is not None or parts.password is not None:
+        raise ValueError("use a public HTTP(S) URL without credentials")
+    request = urllib.request.Request(url, headers={"User-Agent": "connoisseurship/" + engine.VERSION})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        raw = response.read(MAX_URL_BYTES + 1)
+        mime = response.headers.get_content_type() if hasattr(response, "headers") else ""
+    if len(raw) > MAX_URL_BYTES:
+        raise ValueError("URL response exceeds 2 MB, save it locally for review")
+    if b"\x00" in raw:
+        raise ValueError("expected text at URL")
+    text = raw.decode("utf-8-sig")
+    ext = Path(parts.path).suffix.lower()
+    if mime in ("text/html", "application/xhtml+xml") or re.search(
+            r"(?i)<!doctype\s+html|<html\b|<body\b", text[:5000]):
+        ext = ".html"
+    return text, ext or ".txt"
 
-def fetch_url(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": "connoisseurship-grade/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        raw = r.read(2_000_000).decode("utf-8", "replace")
-    if "<html" in raw[:2000].lower() or "<body" in raw[:5000].lower():
-        raw = re.sub(r"(?is)<(script|style|noscript).*?</\1>", " ", raw)
-        raw = re.sub(r"(?i)</(p|div|li|h[1-6]|tr|section|article)>", "\n", raw)
-        raw = re.sub(r"(?s)<[^>]+>", " ", raw)
-        raw = html.unescape(raw)
-        raw = "\n".join(re.sub(r"[ \t]+", " ", ln).strip() for ln in raw.splitlines())
-        raw = re.sub(r"\n{3,}", "\n\n", raw)
-    return raw
 
-def run_engine(paths):
-    p = subprocess.run([sys.executable, ENGINE, "--format", "json",
-                        "--fail-on", "never", "--min-score", "0", *paths],
-                       capture_output=True, text=True)
-    if p.returncode not in (0, 1) or not p.stdout.strip():
-        raise RuntimeError(p.stderr.strip() or "slopgate engine failed")
-    return json.loads(p.stdout)
+def category_ratings(results):
+    """Describe each group only where those rules ran. No UI to UX extrapolation."""
+    ratings = {}
+    for category in CATEGORIES:
+        scores = []
+        flags = 0
+        for result in results:
+            if category not in result.categories:
+                continue
+            findings = [f for f in result.findings
+                        if f.category == category and f.rule_id != "A005"]
+            flags += len(findings)
+            scores.append(engine.score_findings(findings))
+        value = round(sum(scores) / len(scores)) if scores else None
+        ratings[category] = {"files": len(scores), "score": value, "flags": flags,
+                             "grade": engine.grade_letter(value) if scores else None}
+    return ratings
 
-def summarize(data, target):
-    findings=[x for file in data["files"] for x in file["findings"]]
-    counts=Counter(f["severity"] for f in findings)
-    score=int(data["overall_score"])
-    cats=category_ratings(data,findings)
-    graded=[v for v in cats.values() if v["score"] is not None]
-    confidence="high" if len(data["files"])>=5 else "medium" if len(data["files"])>=2 else "low (single input)"
-    return {"brand":"Connoisseurship grading","taste_rules":"Chris Carter",
-      "target":target,"vintage":str(date.today().year),"score":score,
-      "grade":grade_letter(score),
-      "grade_band":next(label for floor,letter,label in GRADE_BANDS if score>=floor),
-      "confidence":confidence,
-      "methodology":{"category_weights":CATEGORY_WEIGHTS,
-        "severity_points":SEVERITY_POINTS,
-        "cluster_penalty":"2 points per distinct rule beyond 2, per category",
-        "per_rule_cap":"first 3 hits full points, later hits half",
-        "grade_bands":[{"min":f,"grade":g,"meaning":m} for f,g,m in GRADE_BANDS]},
-      "categories":cats,"top_5_moves":top_moves(findings),
-      "flags":{s:counts.get(s,0) for s in SEVERITIES},
-      "flags_total":len(findings),"files_graded":len(data["files"]),
-      "files":data["files"]}
 
-def render_markdown(r):
+def top_moves(results, score, limit=5):
+    """Simulate removing a whole rule, including caps and any lost cluster."""
+    groups = defaultdict(list)
+    for result in results:
+        for finding in result.findings:
+            if finding.rule_id != "A005":
+                groups[finding.rule_id].append(finding)
+    moves = []
+    for rid, group in groups.items():
+        first = group[0]
+        gain = engine.overall_score(results, omit_rule=rid) - score
+        moves.append({
+            "rule_id": rid, "title": first.title,
+            "severity": min((f.severity for f in group), key=SEVERITIES.index),
+            "count": len(group), "score_gain_estimate": gain,
+            "locations": [f"{f.path}:{f.line}" for f in group[:10]],
+            "before": first.excerpt.strip()[:200], "after": first.fix,
+        })
+    return sorted(moves, key=lambda m: (-m["score_gain_estimate"],
+                                       SEVERITIES.index(m["severity"]), m["rule_id"]))[:limit]
+
+
+def summarize(results, target):
+    score = engine.overall_score(results)
+    letter = engine.grade_letter(score)
+    counts = Counter(f.severity for r in results for f in r.findings)
+    categories = category_ratings(results)
+    return {
+        "brand": "Connoisseurship grading", "engine": engine.VERSION,
+        "target": target, "score": score, "grade": letter, "grade_band": BANDS[letter],
+        "scope": ("Static response only. Scripts were not run. Check rendered content separately."
+                  if re.match(r"^https?://", target, re.I)
+                  else "Local source. Scores reflect only the checks listed here."),
+        "profiles": sorted({r.profile for r in results}),
+        "methodology": {
+            "overall": "Rounded mean of capped per-file scores",
+            "rule_deduction": "weight * min(occurrences, cap)",
+            "cluster": "A005 applies once at five distinct rules in a file",
+            "categories": "Applicable files only, excluding the file-wide cluster",
+            "gain": "Rescore with one rule omitted, including any lost cluster",
+        },
+        "categories": categories,
+        "top_5_moves": top_moves(results, score),
+        "flags": {s: counts[s] for s in SEVERITIES},
+        "flags_total": sum(counts.values()), "files_graded": len(results),
+        "files": [{"path": r.path, "profile": r.profile, "score": r.score,
+                   "grade": r.grade, "categories": list(r.categories), "metrics": r.metrics,
+                   "suppressed": r.suppressed, "findings": [f.as_dict() for f in r.findings]}
+                  for r in results],
+    }
+
+
+def literal(value):
+    """Keep file names and excerpts inert in a Markdown table or job summary."""
+    text = " ".join(str(value).split()).replace("|", r"\|")
+    fence = "`" * (1 + max((len(t) for t in re.findall(r"`+", text)), default=0))
+    return f"{fence} {text} {fence}" if text else "(empty)"
+
+
+def render_markdown(report):
+    r = report
+    active = [c for c, v in r["categories"].items() if v["files"]]
+    skipped = [c for c, v in r["categories"].items() if not v["files"]]
     lines = [
-        "# Connoisseurship",
-        "",
-        "## Removing AI slop, graded by taste",
-        "",
-        "| Wine label | |",
-        "|---|---|",
-        f"| Vintage | {r['vintage']} |",
-        f"| Target | `{r['target']}` |",
+        "# Connoisseurship", "",
+        "| Wine label | Result |", "|---|---|",
+        f"| Target | {literal(r['target'])} |",
         f"| Score | **{r['score']}/100** |",
         f"| Grade | **{r['grade']}** |",
         f"| Files graded | {r['files_graded']} |",
-        f"| Flags | {r['flags_total']} total: "
-        f"{r['flags']['error']} error, {r['flags']['warning']} warning, "
-        f"{r['flags']['advisory']} advisory |",
-        "",
+        f"| Profiles | {literal(', '.join(r['profiles']))} |",
+        f"| Checked | {', '.join(active) or 'none'} |",
+        f"| Skipped | {', '.join(skipped) or 'none'} |",
+        f"| Flags | {r['flags_total']} total ({r['flags']['error']} errors, "
+        f"{r['flags']['warning']} warnings, {r['flags']['advisory']} advisories) |", "",
+        "## Coverage", "", r["scope"], "",
+        "Each row covers the files checked for that category. The overall grade uses each "
+        "file once and includes the cluster deduction.", "",
+        "| Category | Files | Score | Flags |", "|---|---:|---:|---:|",
     ]
-    lines += [f"| Confidence | {r['confidence']} |",
-              f"| Band | {r['grade_band']} |", "",
-              "## Score chart", "",
-              "```",]
-    for cat,v in r["categories"].items():
-        if v["score"] is None:
-            lines.append(f"{cat:8} not graded")
-        else:
-            bar="#"*int(v["score"]/5)+"-"*(20-int(v["score"]/5))
-            lines.append(f"{cat:8} {bar} {v['score']:3} {v['grade']}  weight {int(v['weight']*100)}%  flags {v['flags']}")
-    lines += ["```", "", "## Top 5 moves", ""]
-    if not r["top_5_moves"]:
-        lines += ["No moves. Clean pour.", ""]
-    for i,m in enumerate(r["top_5_moves"],1):
-        lines += [f"### {i}. {m['rule_id']} {m['title']} ({m['severity']}, x{m['count']})",
-          f"- Score gain if fixed: +{m['score_gain_estimate']} estimated",
-          f"- Effort: {m['effort']}",
-          f"- Locations: {', '.join('`'+x+'`' for x in m['locations'])}",
-          f"- Before: {m['before']}",
-          f"- After: {m['after']}", ""]
-    findings = [f for file in r["files"] for f in file["findings"]]
-    if not findings:
-        lines += ["Clean pour. No flags. Ship it.", ""]
-    for sev in SEVERITIES:
-        group = [f for f in findings if f["severity"] == sev]
-        if not group:
+    for name in active:
+        cat = r["categories"][name]
+        lines.append(f"| {name} | {cat['files']} | {cat['score']} | {cat['flags']} |")
+    if not r["flags_total"]:
+        lines += ["", "No matches under the selected rules. Check the facts and try the swap test."]
+    if r["top_5_moves"]:
+        lines += ["", "## What to review first", "",
+                  "Each estimate removes one rule across the same files. Estimates can overlap.", ""]
+        for move in r["top_5_moves"]:
+            lines += [f"### {move['rule_id']} {move['title']}", "",
+                      f"Estimated change **+{move['score_gain_estimate']}** "
+                      f"across {move['count']} matches.", "",
+                      f"Example {literal(move['locations'][0])} {literal(move['before'])}", "",
+                      move["after"], ""]
+    for severity in SEVERITIES:
+        if not r["flags"][severity]:
             continue
-        lines += [f"## {sev.capitalize()} ({len(group)})",
-                  f"*{TASTING[sev]}*", ""]
-        for f in group:
-            lines += [
-                f"- **{f['rule_id']} {f['title']}** "
-                f"`{f['path']}:{f['line']}`",
-                f"  - Flag: {f['excerpt'].strip()[:160]}",
-                f"  - Fix: {f['fix']}",
-            ]
-        lines.append("")
-    lines += ["---",
-              "Connoisseurship grading. Chris Carter taste rules. "
-              "One tell proves nothing. A cluster is the finding.", ""]
-    return "\n".join(lines)
+        lines += ["", f"## {severity.capitalize()} ({r['flags'][severity]})", ""]
+        for file in r["files"]:
+            for finding in file["findings"]:
+                if finding["severity"] == severity:
+                    loc = f"{finding['path']}:{finding['line']}:{finding['column']}"
+                    lines += [f"- **{finding['rule_id']}** {literal(loc)} "
+                              f"{literal(finding['excerpt'])} {finding['fix']}"]
+    return "\n".join(lines).rstrip() + "\n"
 
-def render_sarif(r):
-    # Re-run engine in SARIF for exact rule metadata.
-    return None  # handled in main via engine pass-through
 
-def badge(r):
+def render_svg(report):
+    cats = [(k, v) for k, v in report["categories"].items() if v["files"]]
+    height = 76 + 34 * len(cats)
+    title = f"Connoisseurship {report['grade']} {report['score']}/100"
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="560" height="{height}" '
+        f'viewBox="0 0 560 {height}" role="img" aria-labelledby="title desc">',
+        f'<title id="title">{title}</title>',
+        '<desc id="desc">Scores for checked categories only. '
+        + ", ".join(f"{k} {v['score']}" for k, v in cats) + '.</desc>',
+        '<rect width="100%" height="100%" fill="#18130f"/>',
+        '<g font-family="Georgia, serif" fill="#fff3d9">',
+        f'<text x="20" y="34" font-size="20">{title}</text>',
+    ]
+    for i, (name, cat) in enumerate(cats):
+        y = 58 + i * 34
+        svg += [f'<text x="20" y="{y+14}">{name}</text>',
+                f'<rect x="110" y="{y}" width="340" height="16" fill="#564432"/>',
+                f'<rect x="110" y="{y}" width="{cat["score"]*3.4:.1f}" height="16" fill="#f6b760"/>',
+                f'<text x="465" y="{y+14}">{cat["score"]} {cat["grade"]}</text>']
+    return "\n".join(svg + ["</g>", "</svg>", ""])
+
+
+def badge(report, label="connoisseurship"):
     color = {"A": "brightgreen", "B": "green", "C": "yellow",
-             "D": "orange", "F": "red"}[r["grade"]]
-    return {"schemaVersion": 1, "label": "connoisseurship",
-            "message": f"{r['grade']} {r['score']}/100", "color": color}
+             "D": "orange", "F": "red"}[report["grade"]]
+    return {"schemaVersion": 1, "label": label, "color": color,
+            "message": f"{report['grade']} {report['score']}/100"}
+
+
+
+def encode(data):
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="connoisseurship-grade",
-        description="Connoisseurship grading: file, directory, repo, or URL.")
-    ap.add_argument("target", help="file, directory, repo path, or http(s) URL")
-    ap.add_argument("--format", choices=("markdown", "json", "sarif"),
-                    default="markdown")
-    ap.add_argument("--out", help="write report to file instead of stdout")
-    ap.add_argument("--chart", help="write SVG score chart here")
-    ap.add_argument("--badge", help="write shields.io endpoint badge JSON here")
-    ap.add_argument("--min-score", type=int, default=80)
-    args = ap.parse_args(argv)
+    cli = argparse.ArgumentParser(description="Grade a local target or a public HTTP(S) URL.")
+    cli.add_argument("target", help="file, directory, - for stdin or public URL")
+    cli.add_argument("--profile", default="auto", help="auto, built-in or project profile")
+    cli.add_argument("--config", help="project configuration, default .slopgate.json")
+    cli.add_argument("--format", choices=("markdown", "json", "sarif"), default="markdown")
+    cli.add_argument("--out", type=Path, help="write the requested format here")
+    cli.add_argument("--chart", type=Path, help="write a category chart as SVG")
+    cli.add_argument("--badge", type=Path, help="write badge JSON")
+    cli.add_argument("--bundle", type=Path, help="write all five reports to a directory")
+    cli.add_argument("--min-score", type=int, default=80, help="0 for advisory, default 80")
+    args = cli.parse_args(argv)
+    if not 0 <= args.min_score <= 100:
+        cli.error("--min-score must be between 0 and 100")
+    if args.bundle and (args.out or args.chart or args.badge):
+        cli.error("--bundle replaces --out, --chart and --badge")
 
-    tmp = None
     try:
-        if re.match(r"https?://", args.target):
-            text = fetch_url(args.target)
-            suffix = ".md" if args.target.endswith((".md", ".txt")) else ".html.txt"
-            fd, tmp = tempfile.mkstemp(suffix=suffix, prefix="connoisseurship-")
-            with os.fdopen(fd, "w", encoding="utf-8") as fh:
-                fh.write(text)
-            paths = [tmp]
-        elif os.path.exists(args.target):
-            paths = [args.target]
+        outputs = {fmt: args.bundle / name for fmt, name in BUNDLE.items()} if args.bundle else {
+            fmt: dest for fmt, dest in [(args.format, args.out), ("badge", args.badge),
+                                         ("chart", args.chart)] if dest is not None}
+        paths = list(outputs.values())
+        if len({p.resolve() for p in paths}) != len(paths):
+            raise ValueError("each report requires a distinct path")
+        for path in paths:
+            if path.is_symlink() or (path.exists() and
+                                     (not path.is_file() or path.stat().st_nlink > 1)):
+                raise ValueError(f"expected an unlinked report file: {path}")
+        config = engine.load_config(args.config)
+        if re.match(r"^https?://", args.target, re.I):
+            text, extension = fetch_url(args.target)
+            results = [engine.scan_document(args.target, text, args.profile, config, extension)]
         else:
-            print(f"error: no such path or URL: {args.target}", file=sys.stderr)
-            return 2
-
-        if args.format == "sarif":
-            p = subprocess.run([sys.executable, ENGINE, "--format", "sarif",
-                                "--fail-on", "never", "--min-score", "0", *paths],
-                               capture_output=True, text=True)
-            out = p.stdout
-            data = run_engine(paths)
-        else:
-            data = run_engine(paths)
-            if tmp:  # relabel before summarizing so top moves carry the URL
-                for file in data["files"]:
-                    file["path"] = args.target
-                    for f in file["findings"]:
-                        f["path"] = args.target
-            report = summarize(data, args.target)
-            out = render_markdown(report) if args.format == "markdown" \
-                else json.dumps(report, indent=2)
-        report = summarize(data, args.target)
-        if args.chart:
-            with open(args.chart,"w",encoding="utf-8") as fh: fh.write(render_svg(report))
-        if args.badge:
-            with open(args.badge, "w", encoding="utf-8") as fh:
-                json.dump(badge(report), fh, indent=2)
-        if args.out:
-            with open(args.out, "w", encoding="utf-8") as fh:
-                fh.write(out if out.endswith("\n") else out + "\n")
-        else:
-            print(out)
+            if any(p.resolve() == Path(args.target).resolve() for p in paths):
+                raise ValueError("a report would overwrite its input")
+            results = engine.scan_paths([args.target], args.profile, config, exclude_paths=paths)
+        report = summarize(results, args.target)
+        formats = {
+            "json": lambda: encode(report),
+            "markdown": lambda: render_markdown(report),
+            "sarif": lambda: engine.render_sarif(results) + "\n",
+            "chart": lambda: render_svg(report),
+            "badge": lambda: encode(badge(report)),
+        }
+        if args.bundle:
+            args.bundle.mkdir(parents=True, exist_ok=True)
+        for kind, path in outputs.items():
+            path.write_bytes(formats[kind]().encode("utf-8"))
+        if not args.out and not args.bundle:
+            sys.stdout.write(formats[args.format]())
         return 0 if report["score"] >= args.min_score else 1
-    except Exception as e:  # IO, network, engine
-        print(f"error: {e}", file=sys.stderr)
+    except (OSError, ValueError, RuntimeError, HTTPException) as exc:
+        sys.stderr.write(f"grade: {exc}\n")
         return 2
-    finally:
-        if tmp and os.path.exists(tmp):
-            os.unlink(tmp)
+
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

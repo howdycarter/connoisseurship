@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+/connoisseurship-report.json
+/connoisseurship-report.md
+/connoisseurship-badge.json
+/connoisseurship.sarif
+/score-chart.svg

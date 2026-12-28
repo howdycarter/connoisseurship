@@ -1,37 +1,39 @@
 #!/usr/bin/env python3
 """slopgate: deterministic anti-slop linter for writing, content, code, UI, and games.
 
-One file, Python 3.9+ standard library only, no network, no model at scan time.
-Rules encode the master library in ~/workspace/custom-skills/removing-ai-slop/
-(chapters: writing, content, brand, code, ui, ux, design, games). The approach
-was reverse-engineered from the public repos listed in README.md; no code was
-copied from any of them. This tool flags unchosen defaults. It never claims a
-file was or was not written by AI: one tell proves nothing, a cluster is the
-finding (master library, cluster test).
+One Python 3.10+ file. Scan locally with the standard library.
+The rules flag patterns for review. They cannot determine authorship.
 
 Exit codes: 0 = gate passed, 1 = gate failed, 2 = usage or IO error.
 """
 from __future__ import annotations
 
 import argparse
+import ast
+from collections import Counter
 import fnmatch
 import hashlib
+import io
 import json
 import os
+from pathlib import Path
 import re
+import stat
 import statistics
 import sys
+import tempfile
+import tokenize
+import unicodedata
 from dataclasses import dataclass, field
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+MAX_BYTES = 4 * 1024 * 1024
 
-# --------------------------------------------------------------------------
 # Rule registry. Each rule: id, category, severity, weight (score points per
 # hit), cap (max hits that deduct, so one habit cannot blow the score),
 # patterns (regexes, matched per line unless multiline=True), fix, source.
 # Computed rules (cadence, cluster, specificity, second-wave) have no pattern
 # and are produced by dedicated checks below.
-# --------------------------------------------------------------------------
 
 @dataclass(frozen=True)
 class Rule:
@@ -57,6 +59,10 @@ BUZZ = (r"\b(delve|tapestry|testament|pivotal|crucial|multifaceted|intricate|"
         r"synergy|thought leader|deep dive|unpack|elevate|empower|unlock|"
         r"unleash|supercharge|revolutioniz\w+|effortless(?:ly)?|world[- ]class|"
         r"breathtaking|leverage[sd]?|harness(?:es|ing)?)\b")
+
+# ZWJ and ZWNJ carry meaning in scripts and emoji. Preserve them even on request.
+INVISIBLE = r"[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]"
+REDUNDANT_SPACE = re.compile(r"(?<!\S)\u200b+|\u200b+(?!\S)")
 
 RULES = [
     # --- writing (chapters/writing.md) ---
@@ -104,7 +110,7 @@ RULES = [
       "writing: content tells",
       [r"(?i)\b(certainly!|great question|i hope this helps|would you like me to|"
        r"as an ai(?: language model)?|knowledge cutoff|let me know if you (?:need|want)|"
-       r"happy to help|feel free to (?:ask|reach out))\b"]),
+       r"happy to help|feel free to (?:ask|reach out))(?!\w)"]),
     R("W010", "writing", "warning", 4, 2, "Empty scene-setter opener",
       "Start with the claim or the answer.",
       "writing: empty openers",
@@ -143,12 +149,12 @@ RULES = [
       "Delete it. If the point landed, it does not need a drumroll.",
       "content: social tells",
       [r"(?i)\b(let that sink in|read that again|full stop\.|period\.|"
-       r"that'?s it\. that'?s the (?:post|tweet|thread))\b"]),
+       r"that'?s it\. that'?s the (?:post|tweet|thread))(?!\w)"]),
     R("W019", "writing", "advisory", 3, 2, "Engagement-bait ending",
       "Ask something specific only a real reader can answer, or end.",
       "content: social tells",
       [r"(?i)\b(what do you think\?|agree or disagree\?|thoughts\?\s*$|"
-       r"save this (?:post|thread)|repost if|follow for more)\b"]),
+       r"save this (?:post|thread)|repost if|follow for more)(?!\w)"]),
     R("W020", "writing", "advisory", 3, 1, "Hashtag wall (6 or more)",
       "Hashtags at human density: zero to two, or none.",
       "content: social tells", [r"(?:#\w+\s+){5,}#\w+"]),
@@ -166,9 +172,9 @@ RULES = [
        r"drive (?:growth|value|results)|end[- ]to[- ]end platform|"
        r"best[- ]in[- ]class|next[- ]generation|state[- ]of[- ]the[- ]art)\b"]),
     R("C002", "content", "error", 5, 3, "Unsourced statistic or multiplier",
-      "Every number links to an opened original, or the number goes.",
+      "Link to the original measurement, explain the calculation, or cut the claim.",
       "brand: proof",
-      [r"\b\d+(?:\.\d+)?\s*(?:%|percent|x\b|times (?:more|faster|better))"]),
+      [r"(?i)\b\d+(?:\.\d+)?\s*(?:%|percent\b|x\b|times (?:more|faster|better)\b)"]),
     R("C003", "content", "error", 5, 2, "Fake-proof pattern",
       "One real number beats a fake stats row. Name the source or cut it.",
       "brand: proof",
@@ -254,7 +260,7 @@ RULES = [
       "A test that cannot fail is worse than no test. The suite is lying.",
       "code: test slop",
       [r"\b(?:assert True|assertTrue\(True\)|expect\(true\)\.toBe\(true\)|"
-       r"assert 1 == 1|expect\(1\)\.toBe\(1\))\b"]),
+       r"assert 1 == 1|expect\(1\)\.toBe\(1\))(?!\w)"]),
     R("K016", "code", "advisory", 2, 3, "Verbose temporary variable",
       "Inline it or name it after what it holds in the domain.",
       "code: naming tells",
@@ -382,9 +388,9 @@ RULES = [
 
     # --- artifacts (any medium) ---
     R("A001", "artifact", "error", 6, 3, "Invisible / bidi control characters",
-      "Strip them (slopgate --fix-invisible). They ride along with pasted AI text.",
+      "Review the code point in context. --fix-invisible removes redundant zero-width spaces only.",
       "writing: chatbot residue",
-      ["[​-‏‪-‮⁠-⁤﻿]"]),
+      [INVISIBLE]),
     R("A002", "artifact", "error", 6, 3, "Unfilled placeholder slot",
       "Fill it from the record or delete the section. Never ship the slot.",
       "writing: chatbot residue",
@@ -435,11 +441,6 @@ PROFILES = {
 }
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist",
              "build", ".next", "target", ".tox", ".mypy_cache"}
-INVISIBLE_RE = re.compile("[​-‏‪-‮⁠-⁤﻿]")
-
-# --------------------------------------------------------------------------
-# Engine
-# --------------------------------------------------------------------------
 
 @dataclass
 class Finding:
@@ -473,11 +474,32 @@ class FileResult:
     score: int = 100
     metrics: dict = field(default_factory=dict)
     suppressed: int = 0
+    profile: str = "auto"
 
     @property
     def grade(self) -> str:
-        s = self.score
-        return "A" if s >= 90 else "B" if s >= 80 else "C" if s >= 65 else "D" if s >= 50 else "F"
+        return grade_letter(self.score)
+
+
+def grade_letter(score):
+    return "A" if score >= 90 else "B" if score >= 80 else "C" if score >= 65 else "D" if score >= 50 else "F"
+
+
+def score_findings(findings, omit_rule=None):
+    """Score one file or category. An omission can also dissolve a cluster."""
+    counts = Counter(f.rule_id for f in findings if f.rule_id != omit_rule)
+    if "A005" in counts and len(counts) - 1 < 5:
+        del counts["A005"]
+    deduction = sum(RULE_BY_ID[rid].weight * min(n, RULE_BY_ID[rid].cap)
+                    for rid, n in counts.items())
+    return max(0, 100 - deduction)
+
+
+def overall_score(results, omit_rule=None):
+    if not results:
+        raise ValueError("no scannable files")
+    total = sum(score_findings(r.findings, omit_rule) for r in results)
+    return round(total / len(results))
 
 def mask_prose(text: str) -> str:
     """Blank fenced code, inline code, and blockquotes, preserving offsets.
@@ -541,24 +563,87 @@ def computed_checks(path, text, masked, categories, lines):
             add("U015", 1, "cream background + editorial serif + terracotta/clay accent")
     return out
 
-def scan_text(path, text, categories, config):
+def _blank(match):
+    return re.sub(r"[^\n]", " ", match.group())
+
+
+def _mask_python(text):
+    """Ignore literal examples. Treat CLI output in main as part of its interface."""
+    lines = text.split("\n")
+    # Python 3.12 split f-strings into tokens. Mask the same span on older runtimes.
+    fstart = getattr(tokenize, "FSTRING_START", None)
+    fend = getattr(tokenize, "FSTRING_END", None)
+    depth = 0
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(text).readline):
+            if token.type == fstart:
+                if depth == 0:
+                    start, first = token.start
+                depth += 1
+                continue
+            if token.type == fend:
+                depth -= 1
+                if depth:
+                    continue
+            elif token.type == tokenize.STRING and not depth:
+                start, first = token.start
+            else:
+                continue
+            end, last = token.end
+            for i in range(start - 1, end):
+                left = first if i == start - 1 else 0
+                right = last if i == end - 1 else len(lines[i])
+                lines[i] = lines[i][:left] + " " * (right - left) + lines[i][right:]
+        tree = ast.parse(text)
+    except (tokenize.TokenError, SyntaxError, RecursionError):
+        return "\n".join(lines)
+    for node in ast.walk(tree):
+        main = isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "main"
+        stream = (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                  and node.func.id == "print" and any(k.arg == "file" for k in node.keywords))
+        if main or stream:
+            for i in range(node.lineno - 1, node.end_lineno):
+                lines[i] = re.sub(r"\bprint\(", "      ", lines[i])
+    return "\n".join(lines)
+
+
+def _evidence_or_status(line, match, markup):
+    # An operational status refers to the item in view. "Resource" is not a citation.
+    if re.match(r"\s*(?:complete|loaded|downloaded|uploaded|remaining)\b",
+                line[match.end():], re.I):
+        return True
+    return bool(re.search(r"https?://\S+|\]\([^)]+\)|\bsource\s*:\s*\S+", line, re.I)
+                or re.search(r"""<a\b[^>]*\bhref\s*=\s*["']?[^'"\s>]+""", markup, re.I))
+
+
+def scan_text(path, text, categories, config, *, extension=None):
     lines = text.splitlines()
-    masked = mask_prose(text) if "writing" in categories else text
-    masked_lines = masked.splitlines()
+    extension = (extension or os.path.splitext(path)[1]).lower()
+    if extension in (".html", ".htm"):
+        markup = re.sub(r"(?is)<!--.*?-->|<(pre|code|samp|script)\b[^>]*>.*?</\1\s*>", _blank, text)
+        prose = re.sub(r"(?is)<style\b[^>]*>.*?</style\s*>|<[^>]+>", _blank, markup)
+    elif extension == ".py" and "code" in categories:
+        markup = prose = _mask_python(text)
+    else:
+        markup = prose = mask_prose(text) if "writing" in categories else text
+    markup_lines, prose_lines = markup.splitlines(), prose.splitlines()
     suppress = suppressed_lines(lines)
     disabled = set(config.get("disable", []))
-    allow_words = [w.lower() for w in config.get("allow_words", [])]
+    allow_words = {w.casefold() for w in config.get("allow_words", [])}
     findings, suppressed = [], 0
     for rule in RULES:
         if rule.category not in categories or rule.id in disabled or not rule.patterns:
             continue
+        masked_lines = prose_lines if rule.category in ("writing", "content") else markup_lines
+        if rule.id == "A001" and extension == ".py":
+            masked_lines = lines
         for pat in rule.patterns:
             rx = re.compile(pat, re.I if rule.category in ("ui", "games") else 0)
             if rule.multiline:
-                for m in rx.finditer(masked):
-                    i = masked.count("\n", 0, m.start()) + 1
-                    line = masked_lines[i - 1] if i <= len(masked_lines) else ""
-                    col = m.start() - (masked.rfind("\n", 0, m.start()) + 1) + 1
+                for m in rx.finditer(markup):
+                    i = markup.count("\n", 0, m.start()) + 1
+                    line = lines[i - 1] if i <= len(lines) else ""
+                    col = m.start() - markup.rfind("\n", 0, m.start())
                     sup = suppress.get(i, set())
                     if "*" in sup or rule.id in sup:
                         suppressed += 1
@@ -569,20 +654,30 @@ def scan_text(path, text, categories, config):
                 continue
             for i, line in enumerate(masked_lines, 1):
                 for m in rx.finditer(line):
-                    if rule.id == "C002" and re.search(r"https?://|\]\(|source", line, re.I):
-                        continue  # sourced number on the same line
-                    if allow_words and m.group(0).lower() in allow_words:
+                    if rule.id == "C002" and _evidence_or_status(line, m, markup_lines[i - 1]):
+                        continue
+                    if allow_words and m.group(0).casefold() in allow_words:
                         continue
                     sup = suppress.get(i, set())
                     if "*" in sup or rule.id in sup:
                         suppressed += 1
                         continue
+                    fix = rule.fix
+                    if rule.id == "A001":
+                        control = m.group()
+                        fix = f"U+{ord(control):04X} {unicodedata.name(control)}. {fix}"
                     findings.append(Finding(
                         rule.id, rule.category, rule.severity, path, i,
-                        m.start() + 1, line.strip()[:120], rule.title,
-                        rule.fix, rule.source))
-    findings += [f for f in computed_checks(path, text, masked, categories, lines)
-                 if f.rule_id not in disabled]
+                        m.start() + 1, lines[i - 1].strip()[:120], rule.title,
+                        fix, rule.source))
+    for finding in computed_checks(path, markup, prose, categories, lines):
+        if finding.rule_id in disabled:
+            continue
+        sup = suppress.get(finding.line, set())
+        if "*" in sup or finding.rule_id in sup:
+            suppressed += 1
+        else:
+            findings.append(finding)
     # Dedupe identical rule+line hits (overlapping patterns).
     seen, uniq = set(), []
     for f in sorted(findings, key=lambda x: (x.line, x.rule_id, x.column)):
@@ -591,27 +686,15 @@ def scan_text(path, text, categories, config):
             seen.add(key)
             uniq.append(f)
     findings = uniq
-    # Cluster test: distinct tells, not raw hits.
-    distinct = {f.rule_id for f in findings}
-    if len(distinct) >= 5 and "A005" not in disabled:
-        r = RULE_BY_ID["A005"]
-        findings.append(Finding("A005", r.category, r.severity, path, 1, 1,
-                                f"{len(distinct)} distinct tells: "
-                                + ", ".join(sorted(distinct)),
-                                r.title, r.fix, r.source))
+    if "A005" not in disabled:
+        _add_cluster(path, findings)
     # Scoring: per-rule cap, severity overrides from config.
     sev_override = config.get("severity", {})
-    counts = {}
     for f in findings:
         f.severity = sev_override.get(f.rule_id, f.severity)
-        counts[f.rule_id] = counts.get(f.rule_id, 0) + 1
-    deduction = 0
-    for rid, n in counts.items():
-        r = RULE_BY_ID[rid]
-        deduction += r.weight * min(n, r.cap)
-    score = max(0, 100 - deduction)
+    score = score_findings(findings)
     words = max(len(text.split()), 1)
-    lens = sentence_lengths(masked) if "writing" in categories else []
+    lens = sentence_lengths(prose) if "writing" in categories else []
     metrics = {
         "words": words,
         "lines": len(lines),
@@ -620,49 +703,244 @@ def scan_text(path, text, categories, config):
         "em_dashes_per_1000_words": round(text.count("—") / words * 1000, 2),
         "sentence_length_stdev": round(statistics.pstdev(lens), 2) if len(lens) >= 2 else None,
         "specific_markers": len(re.findall(
-            r"\b(?:19|20)\d{2}\b|\b\d[\d,]*\b|\b[A-Z][a-z]+ [A-Z][a-z]+\b", masked)),
+            r"\b(?:19|20)\d{2}\b|\b\d[\d,]*\b|\b[A-Z][a-z]+ [A-Z][a-z]+\b", prose)),
     }
     return FileResult(path, categories, findings, score, metrics, suppressed)
 
-def collect_paths(inputs, config):
-    ignore = config.get("ignore", [])
-    out = []
-    for inp in inputs:
-        if inp == "-":
-            out.append(inp)
-            continue
-        if os.path.isfile(inp):
-            out.append(inp)
-        elif os.path.isdir(inp):
-            for root, dirs, files in os.walk(inp):
-                dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
-                for name in sorted(files):
-                    p = os.path.join(root, name)
-                    if os.path.splitext(name)[1].lower() in EXT_CATEGORIES:
-                        out.append(p)
-        else:
-            raise FileNotFoundError(inp)
-    return [p for p in out
-            if not any(fnmatch.fnmatch(p, g) or fnmatch.fnmatch(os.path.basename(p), g)
-                       for g in ignore)]
 
-def load_config(explicit):
-    path = explicit
-    if not path and os.path.isfile(".slopgate.json"):
-        path = ".slopgate.json"
-    if not path:
+def _add_cluster(path, findings, severity=None):
+    distinct = {f.rule_id for f in findings}
+    if len(distinct) >= 5:
+        rule = RULE_BY_ID["A005"]
+        excerpt = f"{len(distinct)} distinct tells: " + ", ".join(sorted(distinct))
+        findings.append(Finding(rule.id, rule.category, severity or rule.severity,
+                                path, 1, 1, excerpt, rule.title, rule.fix, rule.source))
+
+
+def _apply_baseline(result, baseline):
+    kept = [f for f in result.findings if f.fingerprint() not in baseline]
+    cluster = next((f for f in kept if f.rule_id == "A005"), None)
+    if cluster:
+        kept.remove(cluster)
+        _add_cluster(result.path, kept, cluster.severity)
+    result.suppressed += len(result.findings) - len(kept)
+    result.findings = kept
+    result.metrics.update(findings=len(kept), distinct_rules=len({f.rule_id for f in kept}))
+    result.score = score_findings(kept)
+
+
+def _validate_settings(settings, project=False):
+    """Invalid profiles must not silently select the wrong checks."""
+    if not isinstance(settings, dict):
+        raise ValueError("expected an object for settings")
+    known = {"disable", "allow_words", "severity"}
+    known.update({"profile", "profiles", "routes", "min_score", "fail_on", "ignore"}
+                 if project else {"extends"})
+    unknown = set(settings) - known
+    if unknown:
+        raise ValueError(f"unknown config fields: {', '.join(sorted(unknown))}")
+    for key in ("disable", "allow_words", "ignore"):
+        items = settings.get(key, [])
+        if not isinstance(items, list) or any(not isinstance(v, str) or not v for v in items):
+            raise ValueError(f"{key} must be a list of nonempty strings")
+    severity = settings.get("severity", {})
+    if not isinstance(severity, dict) or any(s not in ("advisory", "warning", "error")
+                                            for s in severity.values()):
+        raise ValueError("severity must map rule IDs to advisory, warning or error")
+    invalid = (set(settings.get("disable", [])) | set(severity)) - RULE_BY_ID.keys()
+    if invalid:
+        raise ValueError(f"unknown rule IDs: {', '.join(sorted(invalid))}")
+
+
+def validate_config(config):
+    _validate_settings(config, project=True)
+    value = config.get("min_score", 80)
+    if type(value) is not int or not 0 <= value <= 100:
+        raise ValueError("min_score must be an integer from 0 to 100")
+    if config.get("fail_on", "error") not in ("advisory", "warning", "error", "never"):
+        raise ValueError("fail_on must be advisory, warning, error or never")
+    profiles, routes = config.get("profiles", {}), config.get("routes", {})
+    if not isinstance(profiles, dict) or not isinstance(routes, dict):
+        raise ValueError("profiles and routes must be objects")
+    builtins = {"auto", *PROFILES}
+    for name, settings in profiles.items():
+        if not re.fullmatch(r"[a-z][a-z0-9_-]*", name) or name in builtins:
+            raise ValueError(f"invalid or reserved profile name: {name}")
+        _validate_settings(settings)
+        base = settings.get("extends", "auto")
+        if not isinstance(base, str) or base not in builtins:
+            raise ValueError(f"{name} must extend a built-in profile or auto")
+    if any(not glob for glob in routes):
+        raise ValueError("routes require nonempty patterns")
+    for name in [config.get("profile", "auto"), *routes.values()]:
+        if not isinstance(name, str) or name not in builtins | profiles.keys():
+            raise ValueError(f"unknown profile: {name}")
+    return config
+
+
+def load_config(explicit=None):
+    path = explicit or ".slopgate.json"
+    if not explicit and not os.path.exists(path):
         return {}
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
+    with open(path, encoding="utf-8-sig") as fh:
+        return validate_config(json.load(fh))
 
-# --------------------------------------------------------------------------
-# Output
-# --------------------------------------------------------------------------
+
+def _matches(path, pattern):
+    # Path patterns refer to the invocation directory. A bare glob matches a basename.
+    candidate = os.path.normpath(path) if "://" not in path else path
+    if os.path.isabs(path):
+        try:
+            candidate = os.path.relpath(path)
+        except ValueError:  # Another Windows volume
+            pass
+    pattern = pattern.replace("\\", "/").removeprefix("./")
+    target = candidate.replace(os.sep, "/") if "/" in pattern else os.path.basename(candidate)
+    return fnmatch.fnmatchcase(target, pattern)
+
+
+def _profile(path, requested, config, extension):
+    selected = requested
+    if requested == "auto":
+        selected = next((name for glob, name in config.get("routes", {}).items()
+                         if _matches(path, glob)), config.get("profile", "auto"))
+    custom = config.get("profiles", {}).get(selected)
+    if custom is not None:
+        base = custom.get("extends", "auto")
+        config = {
+            "disable": config.get("disable", []) + custom.get("disable", []),
+            "allow_words": config.get("allow_words", []) + custom.get("allow_words", []),
+            "severity": {**config.get("severity", {}), **custom.get("severity", {})},
+        }
+    else:
+        base = selected
+    if base == "auto":
+        categories = EXT_CATEGORIES.get(extension, PROFILES["writing"])
+    elif base in PROFILES:
+        categories = PROFILES[base]
+    else:
+        raise ValueError(f"unknown profile: {base}")
+    return selected, categories, config
+
+
+def scan_document(path, text, profile="auto", config=None, extension=None):
+    """Scan decoded text while retaining the original display path, including URLs."""
+    path = os.fspath(path)
+    config = validate_config({} if config is None else config)
+    if "\0" in text or not text.removeprefix("\ufeff").strip():
+        raise ValueError(f"binary or empty input: {path}")
+    extension = (extension or os.path.splitext(path.removesuffix(".example"))[1]).lower()
+    name, categories, settings = _profile(path, profile, config, extension)
+    text = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    result = scan_text(path, text, categories, settings, extension=extension)
+    result.profile = name
+    return result
+
+
+def _linked(path):
+    return os.path.islink(path) or (hasattr(os.path, "isjunction") and os.path.isjunction(path))
+
+
+def _walk_error(exc):
+    raise exc
+
+
+def collect_paths(inputs, config, exclude_paths=()):
+    """Collect files once, with stable slash-separated paths on every platform."""
+    excluded = {os.path.normcase(os.path.abspath(p)) for p in exclude_paths}
+    ignore = config.get("ignore", [])
+    paths = {}
+
+    def add(path, discovered=False):
+        key = os.path.normcase(os.path.abspath(path))
+        if key in excluded or any(_matches(path, glob) for glob in ignore):
+            return
+        if discovered and os.stat(path).st_size == 0:
+            print(f"slopgate: skipped empty file {path}", file=sys.stderr)
+            return
+        paths.setdefault(key, Path(path).as_posix())
+
+    for item in inputs:
+        path = os.fspath(item)
+        if path == "-":
+            paths[path] = path
+        elif _linked(path):
+            raise ValueError(f"refusing linked input: {path}")
+        elif os.path.isfile(path):
+            add(path)
+        elif os.path.isdir(path):
+            for root, dirs, files in os.walk(path, onerror=_walk_error):
+                dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS
+                                 and not _linked(os.path.join(root, d)))
+                for name in sorted(files):
+                    if name == ".slopgate.json" or os.path.splitext(name)[1].lower() not in EXT_CATEGORIES:
+                        continue
+                    entry = os.path.join(root, name)
+                    if not _linked(entry) and os.path.isfile(entry):
+                        add(entry, discovered=True)
+        else:
+            raise ValueError(f"not a regular file or directory: {path}")
+    return sorted(paths.values())
+
+
+def _read_text(path):
+    with open(path, "rb") as fh:
+        raw = fh.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError(f"file exceeds {MAX_BYTES} bytes: {path}")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"invalid UTF-8 in {path}: {exc}") from exc
+
+
+def _write_clean(path, original, cleaned):
+    """Replace one explicitly selected file only if the original is still intact."""
+    target = Path(path)
+    info = target.lstat()
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or any(_linked(p) for p in target.absolute().parents)):
+        raise ValueError(f"refusing to edit a linked file: {path}")
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as temp:
+            temporary = Path(temp.name)
+            temp.write(cleaned.encode("utf-8"))
+        temporary.chmod(stat.S_IMODE(info.st_mode))
+        if _linked(target) or target.read_bytes() != original.encode("utf-8"):
+            raise ValueError(f"file changed during scan: {path}")
+        os.replace(temporary, target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def scan_paths(paths, profile="auto", config=None, *, exclude_paths=(), fix_invisible=False):
+    config = validate_config({} if config is None else config)
+    inputs = list(map(os.fspath, paths))
+    if fix_invisible and (len(inputs) != 1 or not os.path.isfile(inputs[0])):
+        raise ValueError("--fix-invisible requires one explicitly named regular file")
+    results = []
+    for path in collect_paths(inputs, config, exclude_paths):
+        original = sys.stdin.read() if path == "-" else _read_text(path)
+        text = REDUNDANT_SPACE.sub("", original) if fix_invisible else original
+        display = "<stdin>" if path == "-" else path
+        result = scan_document(display, text, profile, config)
+        if text != original:
+            _write_clean(path, original, text)
+            print(f"slopgate: removed {len(original) - len(text)} zero-width spaces from {path}",
+                  file=sys.stderr)
+        results.append(result)
+    if not results:
+        raise ValueError("no scannable files")
+    return results
+
 
 def render_text(results, overall, gate):
     lines = []
     for res in results:
         lines.append(f"{res.path}: score {res.score}/100 ({res.grade})  "
+                     f"profile {res.profile} [{', '.join(res.categories)}]  "
                      f"{len(res.findings)} finding(s), "
                      f"{res.metrics['distinct_rules']} distinct rule(s)"
                      + (f", {res.suppressed} suppressed" if res.suppressed else ""))
@@ -678,7 +956,7 @@ def render_json(results, overall, gate):
     return json.dumps({
         "tool": "slopgate", "version": VERSION,
         "overall_score": overall, "gate": gate,
-        "files": [{"path": r.path, "score": r.score, "grade": r.grade,
+        "files": [{"path": r.path, "profile": r.profile, "score": r.score, "grade": r.grade,
                    "categories": list(r.categories), "metrics": r.metrics,
                    "suppressed": r.suppressed,
                    "findings": [f.as_dict() for f in r.findings]}
@@ -715,18 +993,15 @@ def render_sarif(results):
                   "results": sarif_results}],
     }, indent=2)
 
-# --------------------------------------------------------------------------
-# CLI
-# --------------------------------------------------------------------------
-
 def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="slopgate",
-        description="Deterministic anti-slop linter: writing, content, code, UI, games.")
+        description="Offline checks for writing, content, code, UI and games. "
+                    "Slopgate cannot determine authorship.")
     ap.add_argument("paths", nargs="*", help="files, directories, or - for stdin")
     ap.add_argument("--format", choices=("text", "json", "sarif"), default="text")
-    ap.add_argument("--profile", choices=tuple(PROFILES) + ("auto",), default="auto",
-                    help="rule categories to apply (default: by file extension)")
+    ap.add_argument("--profile", default="auto",
+                    help="auto, writing, content, code, ui, games, all or a project profile")
     ap.add_argument("--min-score", type=int, default=None,
                     help="gate fails below this overall score (default 80, or config)")
     ap.add_argument("--fail-on", choices=("error", "warning", "advisory", "never"),
@@ -736,7 +1011,7 @@ def main(argv=None):
     ap.add_argument("--write-baseline", metavar="FILE",
                     help="write current findings as a baseline and exit 0")
     ap.add_argument("--fix-invisible", action="store_true",
-                    help="strip invisible/bidi characters in place (only mechanical fix)")
+                    help="remove redundant zero-width spaces from one named UTF-8 file")
     ap.add_argument("--list-rules", action="store_true")
     ap.add_argument("--version", action="version", version=f"slopgate {VERSION}")
     args = ap.parse_args(argv)
@@ -758,75 +1033,37 @@ def main(argv=None):
 
     try:
         config = load_config(args.config)
-        paths = collect_paths(args.paths, config)
+        if args.min_score is not None and not 0 <= args.min_score <= 100:
+            raise ValueError("--min-score must be between 0 and 100")
+        baseline = set()
+        if args.baseline:
+            with open(args.baseline, encoding="utf-8") as fh:
+                entries = json.load(fh)
+            if not isinstance(entries, list) or any(
+                not isinstance(e, dict) or not isinstance(e.get("fingerprint"), str)
+                for e in entries
+            ):
+                raise ValueError("bad baseline: expected a list of fingerprint objects")
+            baseline = {e["fingerprint"] for e in entries}
+        results = scan_paths(args.paths, args.profile, config, fix_invisible=args.fix_invisible)
+        if baseline:
+            for result in results:
+                _apply_baseline(result, baseline)
+
+        if args.write_baseline:
+            entries = [{"fingerprint": f.fingerprint(), "rule_id": f.rule_id,
+                        "path": f.path, "excerpt": f.excerpt}
+                       for r in results for f in r.findings]
+            with open(args.write_baseline, "w", encoding="utf-8") as fh:
+                json.dump(entries, fh, indent=2)
+            print(f"slopgate: wrote {len(entries)} baseline entries to "
+                  f"{args.write_baseline}", file=sys.stderr)
+            return 0
     except (OSError, ValueError) as exc:
         print(f"slopgate: {exc}", file=sys.stderr)
         return 2
-    if not paths:
-        print("slopgate: no scannable files", file=sys.stderr)
-        return 2
 
-    baseline = set()
-    if args.baseline:
-        try:
-            with open(args.baseline, encoding="utf-8") as fh:
-                baseline = {e["fingerprint"] for e in json.load(fh)}
-        except (OSError, ValueError, KeyError) as exc:
-            print(f"slopgate: bad baseline: {exc}", file=sys.stderr)
-            return 2
-
-    results = []
-    for path in paths:
-        try:
-            if path == "-":
-                text, display = sys.stdin.read(), "<stdin>"
-            else:
-                with open(path, encoding="utf-8", errors="replace") as fh:
-                    text = fh.read()
-                display = path
-                if args.fix_invisible:
-                    cleaned, n = INVISIBLE_RE.subn("", text)
-                    if n:
-                        with open(path, "w", encoding="utf-8") as fh:
-                            fh.write(cleaned)
-                        print(f"slopgate: stripped {n} invisible character(s) "
-                              f"from {path}", file=sys.stderr)
-                        text = cleaned
-        except OSError as exc:
-            print(f"slopgate: {exc}", file=sys.stderr)
-            return 2
-        if args.profile != "auto":
-            cats = PROFILES[args.profile]
-        elif path == "-":
-            cats = PROFILES["writing"]
-        else:
-            cats = EXT_CATEGORIES.get(os.path.splitext(path)[1].lower(),
-                                      ("writing", "content", "artifact"))
-        res = scan_text(display, text, cats, config)
-        if baseline:
-            kept = [f for f in res.findings if f.fingerprint() not in baseline]
-            res.suppressed += len(res.findings) - len(kept)
-            res.findings = kept
-            # Rescore after baseline suppression.
-            counts = {}
-            for f in kept:
-                counts[f.rule_id] = counts.get(f.rule_id, 0) + 1
-            res.score = max(0, 100 - sum(
-                RULE_BY_ID[r].weight * min(n, RULE_BY_ID[r].cap)
-                for r, n in counts.items()))
-        results.append(res)
-
-    if args.write_baseline:
-        entries = [{"fingerprint": f.fingerprint(), "rule_id": f.rule_id,
-                    "path": f.path, "excerpt": f.excerpt}
-                   for r in results for f in r.findings]
-        with open(args.write_baseline, "w", encoding="utf-8") as fh:
-            json.dump(entries, fh, indent=2)
-        print(f"slopgate: wrote {len(entries)} baseline entr(ies) to "
-              f"{args.write_baseline}", file=sys.stderr)
-        return 0
-
-    overall = round(sum(r.score for r in results) / len(results))
+    overall = overall_score(results)
     min_score = args.min_score if args.min_score is not None \
         else int(config.get("min_score", 80))
     fail_on = args.fail_on or config.get("fail_on", "error")
@@ -841,4 +1078,6 @@ def main(argv=None):
     return 1 if failed else 0
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
     sys.exit(main())

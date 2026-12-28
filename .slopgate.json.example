@@ -1,0 +1,22 @@
+{
+  "profile": "auto",
+  "min_score": 80,
+  "fail_on": "error",
+  "ignore": ["reports/*", "vendor/*"],
+  "profiles": {
+    "weaving": {
+      "extends": "writing",
+      "allow_words": ["tapestry"],
+      "severity": {"W003": "warning"}
+    },
+    "cli": {
+      "extends": "code",
+      "disable": ["K003"]
+    }
+  },
+  "routes": {
+    "store/*.md": "games",
+    "catalog/*.md": "weaving",
+    "commands/*.py": "cli"
+  }
+}
