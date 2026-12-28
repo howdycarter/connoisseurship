@@ -55,3 +55,18 @@ class Grade(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class Methodology(unittest.TestCase):
+    def test_categories_top_moves_chart(self):
+        p = run("In today's fast-paced world, we delve into a seamless tapestry.\n")
+        r = json.loads(p.stdout)
+        self.assertIn("writing", r["categories"])
+        self.assertEqual(r["methodology"]["severity_points"]["error"], 8)
+        self.assertTrue(r["top_5_moves"])
+        m = r["top_5_moves"][0]
+        for k in ("locations","before","after","effort","score_gain_estimate"):
+            self.assertIn(k, m)
+        with tempfile.TemporaryDirectory() as d:
+            chart = os.path.join(d, "chart.svg")
+            run("Plain words.\n", extra=("--chart", chart))
+            self.assertIn("<svg", open(chart).read())
