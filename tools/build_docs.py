@@ -282,7 +282,7 @@ def render():
     template = Template((SITE / "index.html.in").read_text(encoding="utf-8"))
     return template.substitute(
         styles=bundle("guide.css", "chapters.css", "plates.css", "playground.css",
-                      "practice.css", "saved.css"),
+                      "practice.css", "saved.css", "reflow.css"),
         script=bundle("chapters.js", "playground.js", "practice.js", "saved.js", "guide.js"),
         playground=playground_html().strip(),
         wordmark=asset(svg, "connoisseurship", "16 306 1742 410"),

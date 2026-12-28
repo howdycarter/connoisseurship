@@ -42,6 +42,7 @@ function showEdit(edit) {
 
 const form = byId("filters");
 const {search, category, level} = form.elements;
+const searchHint = search.placeholder;
 const initialFilters = {search: "", category: "", level: "", expanded: false};
 const more = byId("more");
 const clear = form.querySelector("[type=reset]");
@@ -58,8 +59,30 @@ const searchText = rules.map(rule => {
 });
 
 function measureTools() {
+  // Keep the full label for assistive technology even when the hint is short.
+  const fontSize = parseFloat(getComputedStyle(search).fontSize);
+  const compact = search.clientWidth < 12 * fontSize;
+  search.placeholder = compact ? "Search" : searchHint;
+  // A software keyboard may resize the visual viewport only. Let a tall
+  // toolbar scroll away instead of covering the result the reader chose.
+  const available = window.visualViewport?.height || innerHeight;
+  index.classList.toggle("short-view", available < 12 * fontSize);
+  tools.classList.toggle("tall", tools.offsetHeight > available / 2);
   const height = getComputedStyle(tools).position === "sticky" ? tools.offsetHeight : 0;
   index.style.setProperty("--toolbar", height + "px");
+}
+
+function makeRoomForResults() {
+  if (!mobile.matches || document.activeElement !== search) return;
+  const viewport = window.visualViewport;
+  // Compare positions in the same space as getBoundingClientRect. Safari
+  // can include the keyboard's pan in scrollY as well as offsetTop.
+  const top = viewport ? viewport.pageTop - scrollY : 0;
+  const bottom = top + (viewport?.height ?? innerHeight);
+  const bounds = tools.getBoundingClientRect();
+  const first = rules.find(rule => !rule.hidden && rule.parentElement.open);
+  const end = first ? first.querySelector("summary").getBoundingClientRect().bottom : bounds.bottom;
+  if (bounds.top < top || end > bottom) tools.scrollIntoView({block: "start"});
 }
 
 const groups = all(".rule-group");
@@ -109,16 +132,17 @@ document.addEventListener("focusin", event => {
   if (!jump.contains(event.target)) jump.open = false;
 });
 
-// Native reverse tabbing may leave the newly focused summary underneath
-// sticky controls. Correct only a covered focus, after browser scrolling.
-index.addEventListener("focusin", event => {
-  if (tools.contains(event.target)) return;
+// Reverse tabbing or dismissing the keyboard can leave the focused
+// summary underneath sticky controls. Wait for the browser to scroll.
+function revealFocus(target) {
+  if (!index.contains(target) || tools.contains(target)) return;
   requestAnimationFrame(() => {
-    if (event.target !== document.activeElement || getComputedStyle(tools).position !== "sticky") return;
-    const gap = event.target.getBoundingClientRect().top - tools.getBoundingClientRect().bottom;
+    if (target !== document.activeElement || getComputedStyle(tools).position !== "sticky") return;
+    const gap = target.getBoundingClientRect().top - tools.getBoundingClientRect().bottom;
     if (gap < 7 && tools.getBoundingClientRect().top <= 0) window.scrollBy(0, gap - 7);
   });
-});
+}
+index.addEventListener("focusin", event => revealFocus(event.target));
 
 function showFilters(expanded) {
   const count = Number(!!category.value) + Number(!!level.value);
@@ -148,11 +172,12 @@ function showMatches(closed = []) {
     group.querySelector("summary span").textContent = count + (count === 1 ? " rule" : " rules");
     group.querySelector("summary code").hidden = !clear.hidden;
   });
-  jump.hidden = !matches;
+  jump.hidden = groups.filter(group => !group.hidden).length < 2;
   updateFoldLabel();
   byId("matches").textContent = matches === 0 ? "No matches. Try a shorter phrase."
     : matches === rules.length ? matches + " rules"
     : matches + " of " + rules.length + " rules";
+  measureTools();
 }
 
 // Keep typed phrases local to this tab. Share only stable fragment IDs.
@@ -263,11 +288,19 @@ function updateSearch() {
     const lead = index.querySelector(".lead").getBoundingClientRect();
     window.scrollTo(0, scrollY + lead.bottom);
   }
+  makeRoomForResults();
   remember();
 }
 
 form.hidden = false;
 new ResizeObserver(measureTools).observe(tools);
+window.visualViewport?.addEventListener("resize", () => {
+  const wasShort = index.classList.contains("short-view") || tools.classList.contains("tall");
+  measureTools();
+  makeRoomForResults();
+  if (wasShort) revealFocus(document.activeElement);
+});
+search.addEventListener("focus", () => requestAnimationFrame(makeRoomForResults));
 more.addEventListener("click", () => {
   showFilters(more.getAttribute("aria-expanded") !== "true");
 });

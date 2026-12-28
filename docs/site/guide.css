@@ -1,5 +1,9 @@
 /* The engraved label supplies the ink, ivory and amber. Reserve amber on
    paper for evidence in the examples, with plain labels for each state. */
+@supports (-webkit-touch-callout: none) {
+  /* Use the reader's Dynamic Type size while keeping the guide's typefaces. */
+  html { font: -apple-system-body; }
+}
 :root {
   --ink: #120f0d;
   --ivory: #fcf9f1;
@@ -203,6 +207,7 @@ dt { color: var(--brown); font-weight: 600; }
   box-shadow: 0 1px var(--line);
 }
 .search-tools.released { top: auto; }
+.search-tools.tall { position: static; }
 #filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: end; }
 #refine { display: grid; grid-template-columns: auto auto; gap: 1rem; }
 #filters label { min-width: 0; }
@@ -292,7 +297,8 @@ dt { color: var(--brown); font-weight: 600; }
   padding-block: .91rem;
 }
 .rule summary code, .chapter summary b { color: var(--brown); }
-.rule summary code { font-size: 1.02rem; font-weight: 600; }
+.rule summary code { font-size: 1.02rem; font-weight: 600; white-space: nowrap; }
+.rule summary samp { overflow-wrap: anywhere; }
 .rule summary:hover samp, .chapter summary:hover b { text-decoration: underline; text-underline-offset: .23em; }
 .rule[open] { background: var(--wash); }
 .rule[open] summary { font-weight: bold; }
@@ -403,7 +409,7 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   #refine { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: .65rem; margin-top: .5rem; }
   #refine select { padding-inline: .35rem; }
   .rule summary {
-    grid-template-columns: 2.5rem minmax(0,1fr) .85rem;
+    grid-template-columns: minmax(2.5rem, max-content) minmax(0,1fr) minmax(.85rem, max-content);
     align-items: baseline;
     gap: .1rem .375rem;
     padding-block: .75rem;

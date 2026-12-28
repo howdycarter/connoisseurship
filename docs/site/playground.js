@@ -149,13 +149,18 @@
   function highlight(text, ordered) {
     const layer = document.createDocumentFragment();
     let cursor = 0;
-    for (const {start, end} of ordered) {
-      if (end <= cursor) continue;
-      if (start > cursor) layer.append(text.slice(cursor, start));
-      const mark = document.createElement("mark");
-      mark.textContent = text.slice(Math.max(start, cursor), end);
-      layer.append(mark);
-      cursor = end;
+    for (const hit of ordered) {
+      const {start, end} = hit;
+      if (!end) continue;
+      if (end > cursor) {
+        if (start > cursor) layer.append(text.slice(cursor, start));
+        const mark = document.createElement("mark");
+        mark.textContent = text.slice(Math.max(start, cursor), end);
+        layer.append(mark);
+        cursor = end;
+      }
+      // A match wholly inside another one shares the existing highlight.
+      hit.mark = layer.lastChild;
     }
     if (!cursor) return;
     layer.append(text.slice(cursor));
@@ -163,6 +168,35 @@
     highlights.replaceChildren(layer);
     syncSize();
   }
+
+  // Selecting a range doesn't reliably scroll a textarea to it. Keep the
+  // selected line in view even if the keyboard opens after the tap.
+  let selected;
+  function revealSelection() {
+    if (!selected || document.activeElement !== draft ||
+        draft.selectionStart !== selected.start || draft.selectionEnd !== selected.end) return;
+    const field = draft.getBoundingClientRect();
+    syncScroll();
+    const mark = selected.mark;
+    const rect = mark.getBoundingClientRect();
+    // Android can wrap the textarea and its mirror differently at large
+    // system text sizes. Map the match to the editable field's scroll range.
+    const ratio = draft.scrollHeight / highlights.scrollHeight;
+    const center = (highlights.scrollTop + rect.top - field.top + rect.height / 2) * ratio;
+    if (rect.height && (ratio !== 1 || rect.top < field.top || rect.bottom > field.bottom)) {
+      draft.scrollTop = center - field.height / 2;
+      syncScroll();
+    }
+    const viewport = window.visualViewport;
+    const top = viewport ? viewport.pageTop - scrollY : 0;
+    const height = viewport?.height ?? innerHeight;
+    const target = field.height <= height ? field : mark.getClientRects()[0] || field;
+    if (target.top < top || target.bottom > top + height) {
+      window.scrollBy(0, target.top - top - Math.max(0, (height - target.height) / 2));
+    }
+  }
+  draft.addEventListener("blur", () => { selected = null; });
+  window.visualViewport?.addEventListener("resize", revealSelection);
 
   function describe(hit, count) {
     const rule = document.getElementById(hit.id);
@@ -185,6 +219,8 @@
       jump.addEventListener("click", () => {
         draft.focus();
         draft.setSelectionRange(hit.start, hit.end);
+        selected = hit;
+        requestAnimationFrame(revealSelection);
       });
       row.append(jump);
     }
@@ -222,6 +258,7 @@
   }
 
   function update(delay = 180) {
+    selected = null;
     const text = draft.value;
     const version = ++sequence;
     clearTimeout(pending);

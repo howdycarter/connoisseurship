@@ -7,6 +7,10 @@
   <title>Connoisseurship · A field guide to editing AI drafts</title>
   <style>/* The engraved label supplies the ink, ivory and amber. Reserve amber on
    paper for evidence in the examples, with plain labels for each state. */
+@supports (-webkit-touch-callout: none) {
+  /* Use the reader's Dynamic Type size while keeping the guide's typefaces. */
+  html { font: -apple-system-body; }
+}
 :root {
   --ink: #120f0d;
   --ivory: #fcf9f1;
@@ -210,6 +214,7 @@ dt { color: var(--brown); font-weight: 600; }
   box-shadow: 0 1px var(--line);
 }
 .search-tools.released { top: auto; }
+.search-tools.tall { position: static; }
 #filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: end; }
 #refine { display: grid; grid-template-columns: auto auto; gap: 1rem; }
 #filters label { min-width: 0; }
@@ -299,7 +304,8 @@ dt { color: var(--brown); font-weight: 600; }
   padding-block: .91rem;
 }
 .rule summary code, .chapter summary b { color: var(--brown); }
-.rule summary code { font-size: 1.02rem; font-weight: 600; }
+.rule summary code { font-size: 1.02rem; font-weight: 600; white-space: nowrap; }
+.rule summary samp { overflow-wrap: anywhere; }
 .rule summary:hover samp, .chapter summary:hover b { text-decoration: underline; text-underline-offset: .23em; }
 .rule[open] { background: var(--wash); }
 .rule[open] summary { font-weight: bold; }
@@ -410,7 +416,7 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   #refine { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: .65rem; margin-top: .5rem; }
   #refine select { padding-inline: .35rem; }
   .rule summary {
-    grid-template-columns: 2.5rem minmax(0,1fr) .85rem;
+    grid-template-columns: minmax(2.5rem, max-content) minmax(0,1fr) minmax(.85rem, max-content);
     align-items: baseline;
     gap: .1rem .375rem;
     padding-block: .75rem;
@@ -902,6 +908,63 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
 .book-list button { font-size: .9rem; color: var(--muted); }
 @media print {
   #saved, .save-item, #rulebook[open] { display: none; }
+}
+/* Size these layouts against the reader's font, including enlarged text
+   on a phone whose viewport width has not changed. */
+body { container-type: inline-size; }
+@container (width < 20em) {
+  .wrap { overflow-wrap: anywhere; }
+  .brand, .brand img, .check-bar label, .check-bar select, .setup select {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .imprint { gap: .4rem; }
+  .ledger { padding: .75rem; }
+  .ledger-head, .result-line, .chapter-contents.running, .command div { flex-wrap: wrap; }
+  .gallery nav { display: flex; flex-wrap: wrap; }
+  .gallery nav a, .gallery nav a[aria-current] { flex: 1 1 auto; min-width: 0; padding-inline: .3rem; }
+  #refine { grid-template-columns: minmax(0,1fr); }
+  .search-tools { padding-top: .25rem; }
+  .result-line, .result-line button, #jump summary { min-height: 2.25rem; }
+  .rule-group > summary { gap: .35rem; padding-inline: .25rem; min-height: 2.35rem; }
+  .rule-group > summary .short-topics { display: none; }
+  .rule-group > summary b { flex: 1 1 auto; font-size: 1.15rem; }
+  .rule-group > summary span:first-of-type { min-width: 0; }
+  .rule summary { grid-template-columns: max-content 1fr max-content; padding: .5rem .45rem; gap: .25rem .35rem; }
+  .rule summary samp { grid-row: 2; grid-column: 1 / -1; }
+  .rule .level { grid-row: 1; grid-column: 2; justify-self: end; }
+  .rule-body { margin-inline: .45rem; }
+  /* Make room for the first result above a keyboard without shrinking text. */
+  .short-view #filters input, .short-view #more {
+    padding-block: .1rem;
+    min-height: max(44px, 1.8rem);
+    line-height: 1.3;
+  }
+  .short-view :is(.result-line, .result-line button, #jump summary) { min-height: max(44px, 1.55rem); }
+  .short-view .rule-group > summary { min-height: 1.7rem; padding-block: .08rem; }
+  .short-view .rule summary { line-height: 1.25; padding-block: .2rem; row-gap: .1rem; }
+  .chapter-contents button { min-width: max-content; justify-content: space-between; }
+  .chapter-contents button, .chapter-contents.running > a { min-height: 1.8rem; padding-block: .25rem; }
+  .chapter-contents .subtopic a { padding-left: .85rem; }
+  .commands pre { padding-inline: .5rem; }
+
+  #rulebook { padding: .85rem; overflow-wrap: anywhere; max-height: 92dvh; }
+  #rulebook[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
+  .book-list { overflow: visible; }
+  .book-heading, .book-list li { flex-wrap: wrap; gap: .25rem .6rem; }
+  .book-heading button { min-height: 2rem; }
+  .book-list a { padding-bottom: .1rem; }
+  .book-list button { min-height: 1.85rem; }
+  .save-item { white-space: normal; }
+}
+@container (max-width: 14em) {
+  #filters { column-gap: .3rem; }
+  #more, #filters input { padding-inline: .35rem; }
+  #more { max-width: 3.9rem; min-height: 2.8rem; line-height: 1.2; padding-block: .18rem; }
+  #jump nav { padding-inline: .35rem; }
+  #jump a { flex-wrap: wrap; }
+  .chapter-contents.running { position: relative; }
+  #check-profile { margin-left: 0; display: block; }
 }</style>
 </head>
 <body id="top">
@@ -5078,13 +5141,18 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
   function highlight(text, ordered) {
     const layer = document.createDocumentFragment();
     let cursor = 0;
-    for (const {start, end} of ordered) {
-      if (end <= cursor) continue;
-      if (start > cursor) layer.append(text.slice(cursor, start));
-      const mark = document.createElement("mark");
-      mark.textContent = text.slice(Math.max(start, cursor), end);
-      layer.append(mark);
-      cursor = end;
+    for (const hit of ordered) {
+      const {start, end} = hit;
+      if (!end) continue;
+      if (end > cursor) {
+        if (start > cursor) layer.append(text.slice(cursor, start));
+        const mark = document.createElement("mark");
+        mark.textContent = text.slice(Math.max(start, cursor), end);
+        layer.append(mark);
+        cursor = end;
+      }
+      // A match wholly inside another one shares the existing highlight.
+      hit.mark = layer.lastChild;
     }
     if (!cursor) return;
     layer.append(text.slice(cursor));
@@ -5092,6 +5160,35 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
     highlights.replaceChildren(layer);
     syncSize();
   }
+
+  // Selecting a range doesn't reliably scroll a textarea to it. Keep the
+  // selected line in view even if the keyboard opens after the tap.
+  let selected;
+  function revealSelection() {
+    if (!selected || document.activeElement !== draft ||
+        draft.selectionStart !== selected.start || draft.selectionEnd !== selected.end) return;
+    const field = draft.getBoundingClientRect();
+    syncScroll();
+    const mark = selected.mark;
+    const rect = mark.getBoundingClientRect();
+    // Android can wrap the textarea and its mirror differently at large
+    // system text sizes. Map the match to the editable field's scroll range.
+    const ratio = draft.scrollHeight / highlights.scrollHeight;
+    const center = (highlights.scrollTop + rect.top - field.top + rect.height / 2) * ratio;
+    if (rect.height && (ratio !== 1 || rect.top < field.top || rect.bottom > field.bottom)) {
+      draft.scrollTop = center - field.height / 2;
+      syncScroll();
+    }
+    const viewport = window.visualViewport;
+    const top = viewport ? viewport.pageTop - scrollY : 0;
+    const height = viewport?.height ?? innerHeight;
+    const target = field.height <= height ? field : mark.getClientRects()[0] || field;
+    if (target.top < top || target.bottom > top + height) {
+      window.scrollBy(0, target.top - top - Math.max(0, (height - target.height) / 2));
+    }
+  }
+  draft.addEventListener("blur", () => { selected = null; });
+  window.visualViewport?.addEventListener("resize", revealSelection);
 
   function describe(hit, count) {
     const rule = document.getElementById(hit.id);
@@ -5114,6 +5211,8 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
       jump.addEventListener("click", () => {
         draft.focus();
         draft.setSelectionRange(hit.start, hit.end);
+        selected = hit;
+        requestAnimationFrame(revealSelection);
       });
       row.append(jump);
     }
@@ -5151,6 +5250,7 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
   }
 
   function update(delay = 180) {
+    selected = null;
     const text = draft.value;
     const version = ++sequence;
     clearTimeout(pending);
@@ -5591,6 +5691,7 @@ function showEdit(edit) {
 
 const form = byId("filters");
 const {search, category, level} = form.elements;
+const searchHint = search.placeholder;
 const initialFilters = {search: "", category: "", level: "", expanded: false};
 const more = byId("more");
 const clear = form.querySelector("[type=reset]");
@@ -5607,8 +5708,30 @@ const searchText = rules.map(rule => {
 });
 
 function measureTools() {
+  // Keep the full label for assistive technology even when the hint is short.
+  const fontSize = parseFloat(getComputedStyle(search).fontSize);
+  const compact = search.clientWidth < 12 * fontSize;
+  search.placeholder = compact ? "Search" : searchHint;
+  // A software keyboard may resize the visual viewport only. Let a tall
+  // toolbar scroll away instead of covering the result the reader chose.
+  const available = window.visualViewport?.height || innerHeight;
+  index.classList.toggle("short-view", available < 12 * fontSize);
+  tools.classList.toggle("tall", tools.offsetHeight > available / 2);
   const height = getComputedStyle(tools).position === "sticky" ? tools.offsetHeight : 0;
   index.style.setProperty("--toolbar", height + "px");
+}
+
+function makeRoomForResults() {
+  if (!mobile.matches || document.activeElement !== search) return;
+  const viewport = window.visualViewport;
+  // Compare positions in the same space as getBoundingClientRect. Safari
+  // can include the keyboard's pan in scrollY as well as offsetTop.
+  const top = viewport ? viewport.pageTop - scrollY : 0;
+  const bottom = top + (viewport?.height ?? innerHeight);
+  const bounds = tools.getBoundingClientRect();
+  const first = rules.find(rule => !rule.hidden && rule.parentElement.open);
+  const end = first ? first.querySelector("summary").getBoundingClientRect().bottom : bounds.bottom;
+  if (bounds.top < top || end > bottom) tools.scrollIntoView({block: "start"});
 }
 
 const groups = all(".rule-group");
@@ -5658,16 +5781,17 @@ document.addEventListener("focusin", event => {
   if (!jump.contains(event.target)) jump.open = false;
 });
 
-// Native reverse tabbing may leave the newly focused summary underneath
-// sticky controls. Correct only a covered focus, after browser scrolling.
-index.addEventListener("focusin", event => {
-  if (tools.contains(event.target)) return;
+// Reverse tabbing or dismissing the keyboard can leave the focused
+// summary underneath sticky controls. Wait for the browser to scroll.
+function revealFocus(target) {
+  if (!index.contains(target) || tools.contains(target)) return;
   requestAnimationFrame(() => {
-    if (event.target !== document.activeElement || getComputedStyle(tools).position !== "sticky") return;
-    const gap = event.target.getBoundingClientRect().top - tools.getBoundingClientRect().bottom;
+    if (target !== document.activeElement || getComputedStyle(tools).position !== "sticky") return;
+    const gap = target.getBoundingClientRect().top - tools.getBoundingClientRect().bottom;
     if (gap < 7 && tools.getBoundingClientRect().top <= 0) window.scrollBy(0, gap - 7);
   });
-});
+}
+index.addEventListener("focusin", event => revealFocus(event.target));
 
 function showFilters(expanded) {
   const count = Number(!!category.value) + Number(!!level.value);
@@ -5697,11 +5821,12 @@ function showMatches(closed = []) {
     group.querySelector("summary span").textContent = count + (count === 1 ? " rule" : " rules");
     group.querySelector("summary code").hidden = !clear.hidden;
   });
-  jump.hidden = !matches;
+  jump.hidden = groups.filter(group => !group.hidden).length < 2;
   updateFoldLabel();
   byId("matches").textContent = matches === 0 ? "No matches. Try a shorter phrase."
     : matches === rules.length ? matches + " rules"
     : matches + " of " + rules.length + " rules";
+  measureTools();
 }
 
 // Keep typed phrases local to this tab. Share only stable fragment IDs.
@@ -5812,11 +5937,19 @@ function updateSearch() {
     const lead = index.querySelector(".lead").getBoundingClientRect();
     window.scrollTo(0, scrollY + lead.bottom);
   }
+  makeRoomForResults();
   remember();
 }
 
 form.hidden = false;
 new ResizeObserver(measureTools).observe(tools);
+window.visualViewport?.addEventListener("resize", () => {
+  const wasShort = index.classList.contains("short-view") || tools.classList.contains("tall");
+  measureTools();
+  makeRoomForResults();
+  if (wasShort) revealFocus(document.activeElement);
+});
+search.addEventListener("focus", () => requestAnimationFrame(makeRoomForResults));
 more.addEventListener("click", () => {
   showFilters(more.getAttribute("aria-expanded") !== "true");
 });

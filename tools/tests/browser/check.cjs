@@ -6,6 +6,7 @@ const {pathToFileURL} = require("node:url");
 const {chromium} = require("playwright-core");
 const axe = require("axe-core");
 const catalog = require("./catalog.cjs");
+const mobile = require("./mobile.cjs");
 const examples = require("../rule_examples.json");
 
 const file = resolve(__dirname, "../../../docs/index.html");
@@ -367,6 +368,11 @@ async function main() {
       await journey(browser, width, height, true);
       await journey(browser, width, height, false);
     }
+    const page = await browser.newPage({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+    page.setDefaultTimeout(8000);
+    await page.goto(url, {timeout: 30000});
+    await mobile(page);
+    console.log("Large text and reduced phone viewport passed");
   } finally {
     await browser.close();
   }
