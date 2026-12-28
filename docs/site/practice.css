@@ -10,23 +10,19 @@
   align-items: center;
   gap: .6rem;
   color: var(--brown);
+  border: 1px solid #956c45;
+  padding: .45rem .9rem;
   font-weight: 600;
 }
-#practice-toggle::before {
-  content: "";
-  display: block;
-  width: 1.15rem;
-  height: 1.15rem;
-  border: 1px solid currentColor;
-  text-align: center;
-  font: bold 1rem/1.15rem sans-serif;
-}
-#practice-toggle[aria-pressed=true]::before {
-  content: "✓";
+#practice-toggle svg { width: 1.1rem; }
+#practice-toggle[aria-pressed=true] {
   color: var(--ivory);
   background: var(--brown);
 }
 #practice-toggle:hover { text-decoration: underline; text-underline-offset: .22em; }
+@media (max-width: 34rem) {
+  .practice-heading { row-gap: .95rem; }
+}
 .practice, .practice-result { scroll-margin-top: 1.25rem; }
 .practice { margin-top: 1rem; border-top: 1px solid var(--line); }
 .practice-tools { color: var(--muted); font-size: .94rem; }

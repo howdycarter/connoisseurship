@@ -17,6 +17,14 @@ SITE = ROOT / "docs" / "site"
 OUTPUT = ROOT / "docs" / "index.html"
 REPO = "https://github.com/howdycarter/connoisseurship/blob/main"
 LABELS = {"ui": "UI", "ux": "UX", "artifact": "Artifacts", "labs": "Skills"}
+GROUP_TOPICS = {
+    "writing": "Stock phrases, filler and sentence rhythm",
+    "content": "Evidence for claims and the next step for readers",
+    "code": "Redundant comments and errors that go unreported",
+    "ui": "Type, color, motion and empty states",
+    "games": "Quests, dialogue and store descriptions",
+    "artifact": "Hidden characters, placeholders and tracking links",
+}
 QUESTIONS = {
     "writing": "Could the sentence belong to any author?",
     "content": "What can the reader do next?",
@@ -238,6 +246,7 @@ def rule_group(key, rules, pairs):
     return f"""
     <details open class="rule-group" id="rules-{key}">
       <summary><b>{label(key)}</b><span>{len(rules)} rules</span>
+        <span class="topics">{escape(GROUP_TOPICS[key])}</span>
         <code>{rules[0].id} – {rules[-1].id}</code></summary>
       {entries.lstrip()}
     </details>"""

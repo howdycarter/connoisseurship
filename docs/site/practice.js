@@ -6,7 +6,8 @@
   const toggle = document.createElement("button");
   toggle.id = "practice-toggle";
   toggle.type = "button";
-  toggle.textContent = "Try editing first";
+  toggle.innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"
+    stroke-linejoin="round" aria-hidden="true"><path d="M2 17 3 12 14 1 18 5 7 16Z M3 12 7 16 M11 4 15 8 M10 18H19"/></svg>Try editing first`;
   toggle.setAttribute("aria-pressed", "false");
   heading.before(bar);
   bar.append(heading, toggle);

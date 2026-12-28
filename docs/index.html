@@ -91,8 +91,8 @@ mark { background: #fad493; color: inherit; box-decoration-break: clone; -webkit
   gap: 1.15rem;
   color: #f1d8aa;
   margin-bottom: 1.35rem;
-  font: 600 .75rem/1.45 "Segoe UI", Helvetica, sans-serif;
-  letter-spacing: .13em;
+  font: 600 .825rem/1.4 "Segoe UI", Helvetica, sans-serif;
+  letter-spacing: .095em;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -114,7 +114,7 @@ mark { background: #fad493; color: inherit; box-decoration-break: clone; -webkit
   gap: .5rem;
   padding-bottom: .7rem;
   color: var(--brown);
-  font-size: .82rem;
+  font-size: .9rem;
   border-bottom: 3px double currentColor;
 }
 .ledger-head b { text-transform: uppercase; letter-spacing: .09em; }
@@ -138,7 +138,7 @@ mark { background: #fad493; color: inherit; box-decoration-break: clone; -webkit
 button.draft b { border: 1px solid #996732; border-radius: 50%; }
 .draft .message { font: 1.3rem/1.4 var(--serif); }
 .score { font: 600 1rem/1.86rem var(--mono); color: #51351d; }
-.score small { font: .8rem var(--mono); color: var(--muted); }
+.score small { font: .88rem var(--mono); color: var(--muted); }
 button.draft:hover { background: #f9e4b8; }
 .draft[aria-pressed=true] { background: #f6e3b8; }
 .draft[aria-pressed=true] b { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
@@ -154,6 +154,7 @@ button.draft:hover { background: #f9e4b8; }
 
 /* Discipline examples and the paired passages in each rule */
 .gallery { display: grid; grid-template-columns: 12rem minmax(0,1fr); gap: 7%; margin-top: 1.9rem; }
+.edit > p, .chapter > summary, .lead { font-size: 1.0625rem; }
 .gallery nav { align-self: start; display: grid; border-top: 1px solid var(--line); }
 .gallery nav a {
   display: flex;
@@ -277,9 +278,10 @@ dt { color: var(--brown); font-weight: 600; }
   font-size: .9rem;
 }
 .rule-group > summary b { flex: 0 0 7rem; font: 1.38rem var(--serif); color: var(--ink); }
-.rule-group > summary code { color: var(--brown); font-size: .9rem; }
+.rule-group > summary code { color: var(--brown); font-size: .95rem; white-space: nowrap; }
 .rule-group > summary span { min-width: 5rem; font-variant-numeric: tabular-nums; }
-.rule-group > summary::after { margin-left: auto; }
+.rule-group > summary .topics { flex: 1; color: #413932; font-size: 1rem; }
+.rule-group > summary::after { margin-left: 1.5rem; }
 .rule-group > summary:hover { background: #f5e0b4; }
 .rule summary { grid-template-columns: 4.2rem 5.6rem minmax(0, 1fr) 1.25rem; }
 .rule .level { grid-row: 1; grid-column: 2; }
@@ -353,13 +355,16 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   h1 { font-size: 5.9vw; }
   .mast .github { display: none; }
   .mast .utility:has(button:not([hidden])) { margin-left: 1rem; padding-left: 1rem; }
-  .imprint { font-size: .7rem; gap: .65rem; }
+  .imprint { font-size: .76rem; gap: .85rem; }
+  .rule-group > summary .topics { display: none; }
+  .rule-group > summary::after { margin-left: auto; }
   .opening { grid-template-columns: 4fr 5fr; gap: 2rem; }
   .intro p { font-size: 1rem; }
   .draft .message { font-size: 1.15rem; }
   .gallery { grid-template-columns: 9rem minmax(0,1fr); gap: 5%; }
 }
 @media (max-width: 50rem) {
+  .edit > p, .chapter > summary, .lead { font-size: 1rem; }
   .chapter-body { font-size: 1.0625rem; }
   .mast { padding-top: .4rem; }
   .brand img { width: 9.6rem; }
@@ -373,9 +378,15 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   h1 { font-size: clamp(2.28rem, 9.65vw, 3.35rem); max-width: 18ch; }
   .intro p { max-width: 55ch; margin-top: 1.05rem; line-height: 1.45; }
   .gallery { margin-top: 1.2rem; }
-  .gallery nav { display: flex; flex-wrap: wrap; }
-  .gallery nav a { min-width: 2.9rem; padding: .62rem .55rem; font-size: .94rem; flex: 1 0 auto; justify-content: center; }
-  .gallery nav a[aria-current] { padding-inline: .55rem; }
+  .gallery nav { grid-template-columns: 1.15fr .87fr 1.65fr 1fr 1.1fr; }
+  .gallery nav a, .gallery nav a[aria-current] {
+    min-width: 2.8rem;
+    min-height: 2.95rem;
+    padding: .6rem .1rem;
+    justify-content: center;
+    font-size: .96rem;
+    font-weight: 500;
+  }
   .gallery nav a[aria-current]::after { content: none; }
   #rules { padding-block: 1.5rem; }
   #rules .lead { margin: .35rem 0; font-size: .95rem; }
@@ -401,11 +412,16 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   .ferry { width: 32%; margin: .1rem 0 .5rem .7rem; }
   .edit .brief { clear: both; text-wrap: pretty; }
   .wrap { width: 90%; }
+  .opening { padding-block: 1.5rem; gap: 1.2rem; }
+  .imprint { gap: 1rem; letter-spacing: .115em; margin-bottom: 1rem; }
+  .imprint span { max-width: 12rem; }
+  #gallery { padding-top: 1.5rem; }
+  .intro img { width: 43%; }
   .mast nav a[href="#check"] span { display: none; }
   h1 { font-size: clamp(2.12rem, 10.6vw, 2.95rem); max-width: 15ch; }
   .intro p { max-width: 36ch; }
   .ledger { padding: 1.35rem; }
-  .ledger-head { font-size: .72rem; }
+  .ledger-head { font-size: .83rem; }
   .draft { padding: .75rem 0; grid-template-columns: 1.7rem 1fr; gap: .25rem .58rem; }
   .draft b { font-size: 1rem; width: 1.55rem; height: 1.55rem; }
   .score { justify-self: end; font-size: .98rem; line-height: 1.55rem; }
@@ -436,12 +452,18 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   .rule-group > summary { gap: .45rem; }
   .rule-group > summary code { font-size: .8rem; }
   .mast nav a { font-size: .845rem; }
-  .imprint { font-size: .65rem; letter-spacing: .06em; }
+  .imprint { font-size: .72rem; letter-spacing: .06em; gap: .65rem; }
+  .gallery nav a, .gallery nav a[aria-current] { font-size: .89rem; }
+  .ledger-head { font-size: .76rem; }
   .ledger { padding: 1.15rem; }
   .ledger-head { letter-spacing: .02em; }
   .opening { padding-top: 1.5rem; gap: 1.1rem; }
   .draft .message { font-size: 1.07rem; }
   #refine { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 19rem) {
+  .gallery nav { grid-template-columns: repeat(2, auto); }
+  .rule-group > summary code { display: none; }
 }
 @media (max-width: 24rem) and (max-height: 43rem) {
   .opening { padding-top: 1rem; gap: .9rem; }
@@ -606,18 +628,32 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   flex-wrap: wrap;
 }
 #check-profile { margin-left: .4rem; }
-#check-draft {
-  resize: vertical;
+.check-paper { position: relative; margin-block: .75rem; background: #fffefb; }
+#check-draft, #check-highlights {
   display: block;
   width: 100%;
   padding: .8rem 1rem;
-  margin-block: .75rem;
+  margin: 0;
   font: 1.22rem/1.45 var(--serif);
-  color: var(--ink);
-  background: #fffefb;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  unicode-bidi: plaintext;
   border: 1px solid #86735f;
   border-radius: 0;
 }
+#check-draft { position: relative; resize: vertical; color: var(--ink); background: transparent; }
+#check-highlights {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+  border-color: transparent;
+}
+#check-highlights mark { color: transparent; }
+@media (forced-colors: active) { #check-highlights { display: none; } }
 #check-draft::placeholder { color: var(--muted); }
 #check-compare {
   padding: .55rem 1rem;
@@ -659,7 +695,8 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
 }
 @media (max-width: 50rem) {
   .check-desk { grid-template-columns: minmax(0,1fr); gap: 1.2rem; }
-  #check-draft { height: 8rem; font-size: 1.12rem; }
+  #check-draft, #check-highlights { font-size: 1.12rem; }
+  #check-draft { height: 8rem; }
   #check-profile { margin-left: .15rem; padding-inline: .3rem; }
   #check-compare { padding-inline: .7rem; }
   #check-example p { font-size: 1.16rem; }
@@ -691,23 +728,19 @@ footer span { margin-right: auto; font: 1.2rem var(--serif); }
   align-items: center;
   gap: .6rem;
   color: var(--brown);
+  border: 1px solid #956c45;
+  padding: .45rem .9rem;
   font-weight: 600;
 }
-#practice-toggle::before {
-  content: "";
-  display: block;
-  width: 1.15rem;
-  height: 1.15rem;
-  border: 1px solid currentColor;
-  text-align: center;
-  font: bold 1rem/1.15rem sans-serif;
-}
-#practice-toggle[aria-pressed=true]::before {
-  content: "✓";
+#practice-toggle svg { width: 1.1rem; }
+#practice-toggle[aria-pressed=true] {
   color: var(--ivory);
   background: var(--brown);
 }
 #practice-toggle:hover { text-decoration: underline; text-underline-offset: .22em; }
+@media (max-width: 34rem) {
+  .practice-heading { row-gap: .95rem; }
+}
 .practice, .practice-result { scroll-margin-top: 1.25rem; }
 .practice { margin-top: 1rem; border-top: 1px solid var(--line); }
 .practice-tools { color: var(--muted); font-size: .94rem; }
@@ -1096,8 +1129,11 @@ Switch panel        [Daylight]   [Warm]</code></pre></dd>
                 </select>
               </label>
             </div>
-            <textarea id="check-draft" rows="6" autocomplete="off" spellcheck="false"
-              aria-describedby="check-help check-error" placeholder="Paste or type here"></textarea>
+            <div class="check-paper">
+              <div id="check-highlights" aria-hidden="true"></div>
+              <textarea id="check-draft" rows="6" autocomplete="off" spellcheck="false"
+                aria-describedby="check-help check-error" placeholder="Paste or type here"></textarea>
+            </div>
             <div class="check-bar">
               <button type="button" id="check-compare" disabled>Start a revision</button>
               <span id="check-count" title="Characters in this draft">0</span>
@@ -1175,6 +1211,7 @@ Switch panel        [Daylight]   [Warm]</code></pre></dd>
       <div id="catalog">
     <details open class="rule-group" id="rules-writing">
       <summary><b>Writing</b><span>21 rules</span>
+        <span class="topics">Stock phrases, filler and sentence rhythm</span>
         <code>W001 – W021</code></summary>
       <details class="rule" id="W001" data-category="writing" data-level="warning">
       <summary><code>W001</code><samp>Em dash as default connector</samp>
@@ -1578,6 +1615,7 @@ Switch panel        [Daylight]   [Warm]</code></pre></dd>
 
     <details open class="rule-group" id="rules-content">
       <summary><b>Content</b><span>6 rules</span>
+        <span class="topics">Evidence for claims and the next step for readers</span>
         <code>C001 – C006</code></summary>
       <details class="rule" id="C001" data-category="content" data-level="warning">
       <summary><code>C001</code><samp>Abstract noun doing the work</samp>
@@ -1696,6 +1734,7 @@ Switch panel        [Daylight]   [Warm]</code></pre></dd>
 
     <details open class="rule-group" id="rules-code">
       <summary><b>Code</b><span>16 rules</span>
+        <span class="topics">Redundant comments and errors that go unreported</span>
         <code>K001 – K016</code></summary>
       <details class="rule" id="K001" data-category="code" data-level="warning">
       <summary><code>K001</code><samp>Narrated comment restating the next line</samp>
@@ -2027,6 +2066,7 @@ except <mark>ValueError</mark> as exc:
 
     <details open class="rule-group" id="rules-ui">
       <summary><b>UI</b><span>20 rules</span>
+        <span class="topics">Type, color, motion and empty states</span>
         <code>U001 – U020</code></summary>
       <details class="rule" id="U001" data-category="ui" data-level="error">
       <summary><code>U001</code><samp>Purple-to-blue/violet gradient</samp>
@@ -2413,6 +2453,7 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
 
     <details open class="rule-group" id="rules-games">
       <summary><b>Games</b><span>8 rules</span>
+        <span class="topics">Quests, dialogue and store descriptions</span>
         <code>G001 – G008</code></summary>
       <details class="rule" id="G001" data-category="games" data-level="warning">
       <summary><code>G001</code><samp>Fetch/kill/collect quest template</samp>
@@ -2569,6 +2610,7 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
 
     <details open class="rule-group" id="rules-artifact">
       <summary><b>Artifacts</b><span>5 rules</span>
+        <span class="topics">Hidden characters, placeholders and tracking links</span>
         <code>A001 – A005</code></summary>
       <details class="rule" id="A001" data-category="artifact" data-level="error">
       <summary><code>A001</code><samp>Invisible / bidi control characters</samp>
@@ -4954,6 +4996,42 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
   const score = get("score"), status = get("status");
   let pending, sequence = 0;
 
+  // Leave native text editing, selection and scrolling to the textarea.
+  // Paint only the backgrounds in an inert layer with the same line wrapping.
+  const highlights = get("highlights");
+  function syncScroll() {
+    highlights.scrollTop = draft.scrollTop;
+    highlights.scrollLeft = draft.scrollLeft;
+  }
+  function syncSize() {
+    const scrollbar = draft.offsetWidth - draft.clientWidth - 2 * draft.clientLeft;
+    highlights.style.right = Math.max(0, scrollbar) + "px";
+    // If the browser wraps differently, rely on the linked findings alone.
+    const aligned = Math.abs(highlights.scrollHeight - draft.scrollHeight) <= 1;
+    highlights.style.visibility = aligned ? "visible" : "hidden";
+    syncScroll();
+  }
+  draft.addEventListener("scroll", syncScroll);
+  new ResizeObserver(syncSize).observe(draft);
+
+  function highlight(text, ordered) {
+    const layer = document.createDocumentFragment();
+    let cursor = 0;
+    for (const {start, end} of ordered) {
+      if (end <= cursor) continue;
+      if (start > cursor) layer.append(text.slice(cursor, start));
+      const mark = document.createElement("mark");
+      mark.textContent = text.slice(Math.max(start, cursor), end);
+      layer.append(mark);
+      cursor = end;
+    }
+    if (!cursor) return;
+    layer.append(text.slice(cursor));
+    if (text.endsWith("\n")) layer.append("\n");
+    highlights.replaceChildren(layer);
+    syncSize();
+  }
+
   function describe(hit, count) {
     const rule = document.getElementById(hit.id);
     const row = document.createElement("div");
@@ -4991,8 +5069,13 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
     status.textContent = hits.length
       ? hits.length + (hits.length === 1 ? " finding." : " findings.") + first + hint
       : "No matches. Which detail will your reader act on?";
+    // The engine returns line and rule order. Review the draft in reading
+    // order, with whole-document findings after the individual passages.
+    const ordered = hits.slice().sort((a, b) =>
+      Number(!a.end) - Number(!b.end) || a.start - b.start);
+    highlight(draft.value, ordered);
     const grouped = new Map();
-    for (const hit of hits) {
+    for (const hit of ordered) {
       if (!grouped.has(hit.id)) grouped.set(hit.id, []);
       grouped.get(hit.id).push(hit);
     }
@@ -5012,6 +5095,7 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
     clear.hidden = !text && !original.textContent;
     compare.disabled = !original.textContent;
     findings.replaceChildren();
+    highlights.replaceChildren();
     status.textContent = "";
     const tooLong = text.length > limit;
     draft.setAttribute("aria-invalid", String(tooLong));
@@ -5076,7 +5160,8 @@ h1 { font-family: <mark>var(--signage-face, serif)</mark>; }</code></pre></dd>
   const toggle = document.createElement("button");
   toggle.id = "practice-toggle";
   toggle.type = "button";
-  toggle.textContent = "Try editing first";
+  toggle.innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"
+    stroke-linejoin="round" aria-hidden="true"><path d="M2 17 3 12 14 1 18 5 7 16Z M3 12 7 16 M11 4 15 8 M10 18H19"/></svg>Try editing first`;
   toggle.setAttribute("aria-pressed", "false");
   heading.before(bar);
   bar.append(heading, toggle);

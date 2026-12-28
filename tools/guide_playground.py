@@ -58,8 +58,11 @@ def playground_html():
                 </select>
               </label>
             </div>
-            <textarea id="check-draft" rows="6" autocomplete="off" spellcheck="false"
-              aria-describedby="check-help check-error" placeholder="Paste or type here"></textarea>
+            <div class="check-paper">
+              <div id="check-highlights" aria-hidden="true"></div>
+              <textarea id="check-draft" rows="6" autocomplete="off" spellcheck="false"
+                aria-describedby="check-help check-error" placeholder="Paste or type here"></textarea>
+            </div>
             <div class="check-bar">
               <button type="button" id="check-compare" disabled>Start a revision</button>
               <span id="check-count" title="Characters in this draft">0</span>

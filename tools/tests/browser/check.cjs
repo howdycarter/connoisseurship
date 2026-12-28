@@ -57,7 +57,19 @@ async function playground({page, find, click, fits}) {
     document.getElementById("check-score").textContent.trim() === value, String(number));
   await click("#check-sample");
   await find("#check-findings mark").first().waitFor();
+  const sample = await field.inputValue();
+  const offsets = (await find("#check-findings mark").allTextContents()).map(text => sample.indexOf(text));
+  assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b), "highlights should follow draft order");
+  const layer = find("#check-highlights");
+  assert.equal(await layer.textContent(), sample);
+  assert.ok(await layer.locator("mark").first().isVisible());
+  await field.fill(("<b>" + examples.W002.positive + "</b>\n").repeat(60));
+  await layer.locator("mark").first().waitFor();
+  assert.equal(await layer.locator("b").count(), 0);
+  await field.evaluate(el => { el.scrollTop = 250; });
+  await page.waitForFunction(() => document.querySelector("#check-highlights").scrollTop === 250);
   await click("#check-clear");
+  assert.equal(await layer.textContent(), "");
   assert.equal(await field.inputValue(), "");
   await field.fill("a".repeat(8001));
   assert.equal(await field.getAttribute("aria-invalid"), "true");
@@ -229,6 +241,11 @@ async function journey(browser, width, height, javaScriptEnabled) {
 
     const links = await find(".gallery nav a").all();
     assert.equal(links.length, 10);
+    if (phone) {
+      const rows = await find(".gallery nav a").evaluateAll(items => items.map(a => a.offsetTop));
+      assert.equal(new Set(rows).size, 2);
+      assert.equal(rows.filter(y => y === rows[0]).length, 5);
+    }
     for (const link of links) {
       const target = await link.getAttribute("href");
       await click(link);

@@ -128,6 +128,42 @@
   const score = get("score"), status = get("status");
   let pending, sequence = 0;
 
+  // Leave native text editing, selection and scrolling to the textarea.
+  // Paint only the backgrounds in an inert layer with the same line wrapping.
+  const highlights = get("highlights");
+  function syncScroll() {
+    highlights.scrollTop = draft.scrollTop;
+    highlights.scrollLeft = draft.scrollLeft;
+  }
+  function syncSize() {
+    const scrollbar = draft.offsetWidth - draft.clientWidth - 2 * draft.clientLeft;
+    highlights.style.right = Math.max(0, scrollbar) + "px";
+    // If the browser wraps differently, rely on the linked findings alone.
+    const aligned = Math.abs(highlights.scrollHeight - draft.scrollHeight) <= 1;
+    highlights.style.visibility = aligned ? "visible" : "hidden";
+    syncScroll();
+  }
+  draft.addEventListener("scroll", syncScroll);
+  new ResizeObserver(syncSize).observe(draft);
+
+  function highlight(text, ordered) {
+    const layer = document.createDocumentFragment();
+    let cursor = 0;
+    for (const {start, end} of ordered) {
+      if (end <= cursor) continue;
+      if (start > cursor) layer.append(text.slice(cursor, start));
+      const mark = document.createElement("mark");
+      mark.textContent = text.slice(Math.max(start, cursor), end);
+      layer.append(mark);
+      cursor = end;
+    }
+    if (!cursor) return;
+    layer.append(text.slice(cursor));
+    if (text.endsWith("\n")) layer.append("\n");
+    highlights.replaceChildren(layer);
+    syncSize();
+  }
+
   function describe(hit, count) {
     const rule = document.getElementById(hit.id);
     const row = document.createElement("div");
@@ -165,8 +201,13 @@
     status.textContent = hits.length
       ? hits.length + (hits.length === 1 ? " finding." : " findings.") + first + hint
       : "No matches. Which detail will your reader act on?";
+    // The engine returns line and rule order. Review the draft in reading
+    // order, with whole-document findings after the individual passages.
+    const ordered = hits.slice().sort((a, b) =>
+      Number(!a.end) - Number(!b.end) || a.start - b.start);
+    highlight(draft.value, ordered);
     const grouped = new Map();
-    for (const hit of hits) {
+    for (const hit of ordered) {
       if (!grouped.has(hit.id)) grouped.set(hit.id, []);
       grouped.get(hit.id).push(hit);
     }
@@ -186,6 +227,7 @@
     clear.hidden = !text && !original.textContent;
     compare.disabled = !original.textContent;
     findings.replaceChildren();
+    highlights.replaceChildren();
     status.textContent = "";
     const tooLong = text.length > limit;
     draft.setAttribute("aria-invalid", String(tooLong));

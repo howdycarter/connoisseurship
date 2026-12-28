@@ -14,18 +14,32 @@
   flex-wrap: wrap;
 }
 #check-profile { margin-left: .4rem; }
-#check-draft {
-  resize: vertical;
+.check-paper { position: relative; margin-block: .75rem; background: #fffefb; }
+#check-draft, #check-highlights {
   display: block;
   width: 100%;
   padding: .8rem 1rem;
-  margin-block: .75rem;
+  margin: 0;
   font: 1.22rem/1.45 var(--serif);
-  color: var(--ink);
-  background: #fffefb;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  unicode-bidi: plaintext;
   border: 1px solid #86735f;
   border-radius: 0;
 }
+#check-draft { position: relative; resize: vertical; color: var(--ink); background: transparent; }
+#check-highlights {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+  border-color: transparent;
+}
+#check-highlights mark { color: transparent; }
+@media (forced-colors: active) { #check-highlights { display: none; } }
 #check-draft::placeholder { color: var(--muted); }
 #check-compare {
   padding: .55rem 1rem;
@@ -67,7 +81,8 @@
 }
 @media (max-width: 50rem) {
   .check-desk { grid-template-columns: minmax(0,1fr); gap: 1.2rem; }
-  #check-draft { height: 8rem; font-size: 1.12rem; }
+  #check-draft, #check-highlights { font-size: 1.12rem; }
+  #check-draft { height: 8rem; }
   #check-profile { margin-left: .15rem; padding-inline: .3rem; }
   #check-compare { padding-inline: .7rem; }
   #check-example p { font-size: 1.16rem; }
