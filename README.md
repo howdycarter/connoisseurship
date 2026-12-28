@@ -32,7 +32,7 @@ cd tools && python3 -m unittest discover -s tests
 
 ## Status
 
-Corpus is growing toward 1,007 posts. Current verified count is in the corpus files. Honest counts only. No invented URLs.
+Corpus: 1,250 unique X status IDs verified Dec 27, 2026, past the 1,007 target. Honest counts only. No invented URLs.
 
 ## License
 
