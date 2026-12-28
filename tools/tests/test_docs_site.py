@@ -89,7 +89,8 @@ class GuideTests(unittest.TestCase):
         paths = {f"{key}.md": key for key in build_docs.QUESTIONS}
         for filename in paths:
             text = (build_docs.ROOT / "chapters" / filename).read_text(encoding="utf-8")
-            chapter = "\n".join(guide_chapters.chapter_blocks(text, paths, build_docs.REPO))
+            chapter = "\n".join(guide_chapters.chapter_blocks(
+                text, paths, build_docs.REPO, key=paths[filename]))
             self.assertEqual(interface.count(chapter), 1, filename)
             markup = re.sub(r">[^<]*<", "><", chapter)
             interface = interface.replace(chapter, markup, 1)
@@ -99,7 +100,7 @@ class GuideTests(unittest.TestCase):
 
     def test_reading_order_and_sample_results(self):
         ids = [a["id"] for tag, a in self.page.tags if tag == "section" and "id" in a]
-        self.assertEqual(ids, ["gallery", "rules", "chapters", "install"])
+        self.assertEqual(ids, ["gallery", "check", "rules", "chapters", "install"])
         self.assertIn("Clean sample · 100/100", self.html)
         self.assertIn("Game listing · 49/100", self.html)
         self.assertIn("<mark>nine minutes, down from 41</mark>", self.html)

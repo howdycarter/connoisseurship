@@ -1,0 +1,88 @@
+/* The printed outline works offline. With scripting, fold it into the
+   running head so readers can change sections midway through a chapter. */
+.chapter-contents, .chapter-resume {
+  display: flex;
+  align-items: center;
+  gap: .25rem 1rem;
+  flex-wrap: wrap;
+  padding: .25rem .55rem;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--line);
+  font-size: .95rem;
+}
+.chapter-contents > a, .chapter-resume a { padding-block: .65rem; }
+.chapter-resume { justify-content: space-between; background: var(--wash); margin-bottom: 1rem; }
+.chapters:has(.chapter[open]) .chapter-resume { display: none; }
+.chapter-resume button { text-decoration: underline; text-underline-offset: .22em; color: var(--muted); }
+.chapter-contents ol {
+  order: 1;
+  flex-basis: 100%;
+  padding: .5rem;
+  list-style: none;
+  background: var(--ivory);
+}
+.chapter-contents ol a {
+  display: block;
+  padding: .65rem .85rem;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.45;
+}
+.chapter-contents .subtopic a { padding-left: 2rem; color: var(--muted); }
+.chapter-contents ol a:hover { text-decoration: underline; }
+.chapter-contents ol a[aria-current] { color: var(--brown); background: var(--wash); font-weight: 650; }
+.chapter-contents.running {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-wrap: nowrap;
+}
+.chapter-contents.running::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  background: var(--brown);
+  height: 2px;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+.chapter-contents.running > a { flex: none; }
+.chapter-contents.running ol {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: min(26rem, 58vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-bottom: 2px solid var(--ink);
+  box-shadow: 0 .35rem .75rem #120f0d16;
+}
+.chapter-contents button {
+  display: flex;
+  flex: auto;
+  min-width: 0;
+  align-items: center;
+  gap: .9rem;
+}
+.chapter-contents button:hover strong { text-decoration: underline; text-underline-offset: .22em; }
+.chapter-contents strong::after {
+  content: "";
+  display: inline-block;
+  margin: 0 .15rem .21rem .65rem;
+  width: .42rem;
+  height: .42rem;
+  border: solid var(--brown);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.chapter-contents button[aria-expanded="true"] strong::after { transform: translateY(.18rem) rotate(225deg); }
+.reading-count { font: .88rem var(--mono); color: var(--brown); white-space: nowrap; }
+.reading-title { color: var(--muted); text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.chapter :is(.chapter-body, .chapter-plate) :is(a, input, [tabindex]) { scroll-margin-top: 4.5rem; }
+.chapter-body :is(h4, h5, h6):target { color: var(--brown); }
+@media (max-width: 34rem) {
+  .reading-title { display: none; }
+  .chapter-contents, .chapter-contents button { gap: .5rem; }
+}
+@media print {
+  .chapter-contents, .chapter-resume { display: none; }
+}

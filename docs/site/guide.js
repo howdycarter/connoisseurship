@@ -20,7 +20,6 @@ function enableChoices() {
         draft.setAttribute("aria-pressed", String(button === draft));
       }
       one(".ledger").classList.add("answered");
-      byId("prompt").hidden = true;
       byId("decision").textContent = button.querySelector("b").textContent === "A"
         ? "A is shorter. I’d send B." : "I’d send B, too.";
       notes.open = true;
@@ -50,9 +49,76 @@ const rules = all(".rule");
 const mobile = matchMedia("(max-width: 50rem)");
 const tools = one(".search-tools");
 const index = byId("rules");
-const searchText = rules.map(rule =>
-  (rule.dataset.category + " " + rule.textContent).replace(/\s+/g, " ").toLowerCase()
-);
+// Index the material a rule teaches. Control labels like "Copy link" repeat
+// on every row and would drown out searches for those words.
+const searchText = rules.map(rule => {
+  const fields = rule.querySelectorAll("summary, .rule-body > p, dd, .references > span");
+  return [rule.dataset.category, ...Array.from(fields, field => field.textContent)]
+    .join(" ").replace(/\s+/g, " ").toLowerCase();
+});
+
+function measureTools() {
+  const height = getComputedStyle(tools).position === "sticky" ? tools.offsetHeight : 0;
+  index.style.setProperty("--toolbar", height + "px");
+}
+
+const groups = all(".rule-group");
+const startState = {...initialFilters, closed: groups.map(group => group.id)};
+const closedGroups = () => groups.filter(group => !group.open).map(group => group.id);
+let beforeSearch = startState.closed;
+const jump = byId("jump");
+const groupLinks = all("#jump a");
+const fold = byId("fold-groups");
+
+function updateGroupLabel() {
+  // Release the toolbar after the index so it cannot sit over the last
+  // controls when a reader tabs back into the section.
+  const bounds = index.getBoundingClientRect();
+  tools.classList.toggle("released", bounds.bottom <= 0);
+  if (bounds.bottom <= 0 || bounds.top > innerHeight) return;
+  const edge = tools.getBoundingClientRect().bottom;
+  const current = groups.find(group => !group.hidden && group.getBoundingClientRect().bottom > edge + 1);
+  const name = current && current.getBoundingClientRect().top < edge - 1
+    ? current.querySelector("b").textContent : "Jump to";
+  if (jump.firstElementChild.textContent !== name) jump.firstElementChild.textContent = name;
+}
+
+function updateFoldLabel() {
+  fold.textContent = groups.every(group => group.open) ? "Collapse all" : "Expand all";
+  updateGroupLabel();
+}
+
+window.addEventListener("scroll", updateGroupLabel, {passive: true});
+for (const group of groups) group.addEventListener("toggle", updateFoldLabel);
+fold.addEventListener("click", () => {
+  const open = groups.some(group => !group.open);
+  for (const group of groups) group.open = open;
+  jump.open = false;
+  navigate(index);
+});
+jump.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    jump.open = false;
+    jump.firstElementChild.focus();
+  }
+});
+document.addEventListener("click", event => {
+  if (!jump.contains(event.target) || event.target.closest("#jump a")) jump.open = false;
+});
+document.addEventListener("focusin", event => {
+  if (!jump.contains(event.target)) jump.open = false;
+});
+
+// Native reverse tabbing may leave the newly focused summary underneath
+// sticky controls. Correct only a covered focus, after browser scrolling.
+index.addEventListener("focusin", event => {
+  if (tools.contains(event.target)) return;
+  requestAnimationFrame(() => {
+    if (event.target !== document.activeElement || getComputedStyle(tools).position !== "sticky") return;
+    const gap = event.target.getBoundingClientRect().top - tools.getBoundingClientRect().bottom;
+    if (gap < 7 && tools.getBoundingClientRect().top <= 0) window.scrollBy(0, gap - 7);
+  });
+});
 
 function showFilters(expanded) {
   const count = Number(!!category.value) + Number(!!level.value);
@@ -60,9 +126,11 @@ function showFilters(expanded) {
   more.setAttribute("aria-expanded", String(expanded));
   more.textContent = expanded ? "Done" : count ? "Filters (" + count + ")" : "Filters";
   clear.hidden = !search.value && !count;
+  fold.hidden = !clear.hidden;
+  measureTools();
 }
 
-function showMatches() {
+function showMatches(closed = []) {
   const words = search.value.toLowerCase().trim().split(/\s+/);
   let matches = 0;
   rules.forEach((rule, i) => {
@@ -73,6 +141,15 @@ function showMatches() {
     );
     if (!rule.hidden) matches += 1;
   });
+  groups.forEach((group, i) => {
+    const count = group.querySelectorAll(".rule:not([hidden])").length;
+    groupLinks[i].hidden = group.hidden = count === 0;
+    group.open = !closed.includes(group.id);
+    group.querySelector("summary span").textContent = count + (count === 1 ? " rule" : " rules");
+    group.querySelector("summary code").hidden = !clear.hidden;
+  });
+  jump.hidden = !matches;
+  updateFoldLabel();
   byId("matches").textContent = matches === 0 ? "No matches. Try a shorter phrase."
     : matches === rules.length ? matches + " rules"
     : matches + " of " + rules.length + " rules";
@@ -82,6 +159,7 @@ function showMatches() {
 function snapshot() {
   return {
     edit: one(".edit:not([hidden])").id,
+    closed: closedGroups(), beforeSearch,
     search: search.value, category: category.value, level: level.value,
     expanded: more.getAttribute("aria-expanded") === "true",
     y: scrollY
@@ -93,11 +171,12 @@ function remember() {
 }
 
 function setFilterValues(state) {
+  beforeSearch = state.beforeSearch || startState.closed;
   search.value = state.search;
   category.value = state.category;
   level.value = state.level;
   showFilters(Boolean(state.expanded));
-  showMatches();
+  showMatches(state.closed);
 }
 
 function focusAt(element) {
@@ -120,15 +199,18 @@ function keepSelectorVisible(target) {
 
 function openTarget(target, state, keepPosition = false) {
   const isEdit = target.matches(".edit");
-  const isDetail = target.matches(".rule, .chapter");
+  const isDetail = target.matches(".rule, .rule-group, .chapter");
+  const chapter = target.closest(".chapter");
   const edit = isEdit ? target : target.id === "gallery" ? edits[0] : byId(state.edit) || edits[0];
   showEdit(edit);
   setFilterValues(state);
   for (const item of all(".rule[open], .chapter[open]")) {
-    if (item !== target) item.open = false;
+    if (item !== target && item !== chapter) item.open = false;
   }
+  if (chapter) chapter.open = true;
   if (isDetail) {
     if (target.hidden) setFilterValues(initialFilters);
+    if (target.matches(".rule")) target.closest(".rule-group").open = true;
     target.open = true;
   }
 
@@ -140,6 +222,8 @@ function openTarget(target, state, keepPosition = false) {
       focusAt(one(".gallery a[aria-current]"));
     } else if (isDetail) {
       focusAt(target.querySelector("summary"));
+    } else if (chapter) {
+      focusAt(target);
     } else if (target === index) {
       focusAt(search);
     }
@@ -158,12 +242,14 @@ function navigate(target, keepPosition = false) {
   remember();
   if (hash !== location.hash) history.pushState(null, "", hash);
   const state = {...snapshot(), y: undefined};
-  if (target.matches(".rule")) state.expanded = false;
+  if (target.matches(".rule, .rule-group")) state.expanded = false;
   openTarget(target, state, keepPosition);
   remember();
 }
 
 function updateSearch() {
+  // Return to the reader's chosen groups when the last filter is removed.
+  if (clear.hidden) beforeSearch = closedGroups();
   // Editing while reading a specific rule starts a new search. Back reopens it.
   if (location.hash !== "#rules") {
     history.pushState(null, "", "#rules");
@@ -171,7 +257,7 @@ function updateSearch() {
   for (const rule of all(".rule[open]")) rule.open = false;
   showFilters(more.getAttribute("aria-expanded") === "true");
   const pinned = tools.getBoundingClientRect().top <= 0;
-  showMatches();
+  showMatches(clear.hidden ? beforeSearch : []);
   if (pinned) {
     // A reader who typed halfway down the list should see the first match.
     const lead = index.querySelector(".lead").getBoundingClientRect();
@@ -181,6 +267,7 @@ function updateSearch() {
 }
 
 form.hidden = false;
+new ResizeObserver(measureTools).observe(tools);
 more.addEventListener("click", () => {
   showFilters(more.getAttribute("aria-expanded") !== "true");
 });
@@ -188,16 +275,20 @@ mobile.addEventListener("change", () => showFilters(false));
 form.addEventListener("input", updateSearch);
 form.addEventListener("submit", event => {
   event.preventDefault();
+  showFilters(false);
+  remember();
   const found = rules.filter(rule => !rule.hidden);
   if (found.length === 1) navigate(found[0]);
   else if (found.length) {
+    found[0].closest(".rule-group").open = true;
     focusAt(found[0].querySelector("summary"));
     found[0].scrollIntoView({block: "start"});
   }
 });
 form.addEventListener("reset", event => {
   event.preventDefault();
-  setFilterValues(initialFilters);
+  search.value = category.value = level.value = "";
+  more.setAttribute("aria-expanded", "false");
   updateSearch();
   search.focus({preventScroll: true});
 });
@@ -228,7 +319,7 @@ document.addEventListener("click", event => {
 
 function restore() {
   const target = byId(location.hash.slice(1)) || byId("top");
-  openTarget(target, history.state || initialFilters);
+  openTarget(target, history.state || startState);
   remember();
 }
 

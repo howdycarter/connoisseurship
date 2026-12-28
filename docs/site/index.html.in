@@ -14,27 +14,39 @@
       <a class="brand" href="#top"><img alt="Connoisseurship" width="220" height="52" src="$wordmark"></a>
       <nav aria-label="Field guide">
         <a href="#gallery">Examples</a>
+        <a href="#check">Check<span> a draft</span></a>
         <a href="#rules">$rule_count rules</a>
         <a href="#chapters">Chapters</a>
         <a href="#install">Setup</a>
         <a class="github" href="https://github.com/howdycarter/connoisseurship">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
+      <div class="utility"><button type="button" id="saved" hidden>Saved</button></div>
     </div>
   </header>
   <main id="main">
     <div class="dark">
       <div class="wrap opening">
         <div class="intro">
-          <img alt="" width="224" height="48" src="$barrel">
-          <h1>What a perfect score misses</h1>
-          <p>Both drafts pass Slopgate’s writing checks. Which would you send to the billing team?</p>
+          <div class="imprint"><img alt="" width="224" height="48" src="$barrel">
+            <span>A field guide to editing AI drafts</span>
+          </div>
+          <h1>What a perfect score <em>misses<svg aria-hidden="true" viewBox="0 0 200 14" fill="currentColor">
+            <path d="M2 10Q80-4 187 5L198 8Q102 2 4 13Z M31 12Q118 4 175 10Q97 7 31 14Z"/>
+          </svg></em></h1>
+          <p>Both drafts pass Slopgate’s checks. Which would you send to billing?</p>
         </div>
         <section class="ledger" aria-label="Sample invoice comparison">
+          <p id="prompt" hidden>
+            <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 28 9 12 20 7 25 12 20 23Z M18 6 23 2 30 9 26 14Z M4 28 13 19"/>
+              <circle cx="15" cy="17" r="2.5"/>
+            </svg>
+            Pick A or B to see the notes.
+          </p>
           <div class="ledger-head"><b>March invoices</b><span>Slopgate score</span></div>
           <div class="draft"><b>A</b><span class="message">$before</span><span class="score">$before_score<small>/100</small></span></div>
           <div class="draft"><b>B</b><span class="message">$after</span><span class="score">$after_score<small>/100</small></span></div>
           <div id="verdict" aria-live="polite">
-            <p id="prompt" hidden>Choose A or B to see the editor’s notes.</p>
             <details>
               <summary>Reveal the edit</summary>
               <p><strong id="decision">Send B.</strong> The team can see how much time they saved and what to tell anyone waiting on a refund.</p>
@@ -52,6 +64,7 @@
         <div class="edits">$examples</div>
       </div>
     </section>
+    $playground
     <section class="wrap block" id="rules" aria-labelledby="rules-heading">
       <h2 id="rules-heading">Find a rule</h2>
       <p class="lead">Compare a flagged phrase with an exception.</p>
@@ -72,7 +85,14 @@
           </div>
           <div class="result-line">
             <span id="matches" role="status">$rule_count rules</span>
-            <button type="reset" class="quiet" hidden>Clear filters</button>
+            <button type="reset" class="quiet" hidden>Clear<span> filters</span></button>
+            <button type="button" class="quiet" id="fold-groups">Expand all</button>
+            <details id="jump">
+              <summary>Jump to</summary>
+              <nav aria-label="Jump to a group of rules">
+                $jumps
+              </nav>
+            </details>
           </div>
         </form>
       </div>
@@ -81,7 +101,7 @@
     </section>
     <section class="wrap block" id="chapters" aria-labelledby="chapters-heading">
       <h2 id="chapters-heading">Pick a chapter</h2>
-      <p class="lead">Start with a question. All ten chapters work offline.</p>
+      <p class="lead">Ten illustrated chapters to read offline.</p>
       <div class="chapters">$chapters</div>
       <p class="references">
         <a href="$repo/SKILL.md">Review method</a>

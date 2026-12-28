@@ -1,0 +1,87 @@
+.practice-heading, .practice-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+}
+#practice-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--brown);
+  font-weight: 600;
+}
+#practice-toggle::before {
+  content: "";
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid currentColor;
+  text-align: center;
+  font: bold 1rem/1.15rem sans-serif;
+}
+#practice-toggle[aria-pressed=true]::before {
+  content: "✓";
+  color: var(--ivory);
+  background: var(--brown);
+}
+#practice-toggle:hover { text-decoration: underline; text-underline-offset: .22em; }
+.practice, .practice-result { scroll-margin-top: 1.25rem; }
+.practice { margin-top: 1rem; border-top: 1px solid var(--line); }
+.practice-tools { color: var(--muted); font-size: .94rem; }
+.practice-tools label, .practice-diff b { color: var(--brown); }
+.practice textarea {
+  display: block;
+  background: #fffefb;
+  color: var(--ink);
+  font: 1rem/1.45 var(--mono);
+  width: 100%;
+  padding: .7rem .85rem;
+  resize: vertical;
+  border: 1px solid #86735f;
+  border-radius: 0;
+  margin-bottom: .8rem;
+}
+.prose .practice textarea { font: 1.2rem/1.45 var(--serif); }
+.compare-edit {
+  font-weight: 600;
+  color: var(--ivory);
+  background: var(--ink);
+  padding: .45rem 1.15rem;
+}
+.compare-edit:hover { background: var(--brown); }
+.compare-edit:disabled { background: var(--muted); cursor: default; }
+.reset-edit:disabled { color: var(--muted); cursor: default; text-decoration: none; }
+.practice-result {
+  margin-top: 1.35rem;
+  padding: 1.2rem 0 .2rem;
+  border-top: 3px double var(--brown);
+}
+.practice-result h4 { font-size: 1.65rem; }
+.practice-result .practice-legend { margin-top: .5rem; color: var(--muted); }
+.practice-diff {
+  margin-block: 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  border-block: 1px solid var(--line);
+}
+.practice-diff > div { padding: .75rem; }
+.practice-diff > div + div { background: var(--wash); }
+.practice-diff > [hidden] + div { grid-column: 1 / -1; }
+.practice-diff pre { margin-top: .3rem; }
+.practice-diff mark { background: #fad493; }
+@media (forced-colors: active) {
+  .practice-diff mark { text-decoration: underline dotted; }
+}
+.practice-score { color: var(--muted); font-size: .94rem; }
+.practice-score a { margin-inline-start: .35rem; display: inline-block; padding-block: .3rem; }
+.practice-note > p:first-child { font-weight: 600; }
+.revise-edit { margin-top: .4rem; }
+@media (max-width: 45rem) {
+  .practice-diff { grid-template-columns: minmax(0,1fr); }
+  .practice-tools > span { font-size: .88rem; }
+}
+@media print {
+  #practice-toggle, .practice-tools, .practice textarea, .revise-edit { display: none; }
+}

@@ -1,0 +1,63 @@
+#saved, .save-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  font-size: .95rem;
+  white-space: nowrap;
+}
+#saved svg, .save-item svg {
+  width: .85rem;
+  height: 1.1rem;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  fill: none;
+}
+#saved svg, #saved span { color: var(--amber); }
+#saved:not([data-count="0"]) svg, .save-item[aria-pressed="true"] svg { fill: currentColor; }
+#saved span { font-variant-numeric: tabular-nums; }
+.save-item { color: var(--brown); font-weight: 600; }
+#saved:hover, .save-item:hover, #rulebook button:hover {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+#rulebook {
+  width: min(92%, 34rem);
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: clamp(1.15rem, 4vw, 2rem);
+  color: var(--ink);
+  background: var(--ivory);
+  border: none;
+  outline: 1px solid #ae8652;
+  outline-offset: -.5rem;
+}
+#rulebook[open] { display: flex; flex-direction: column; }
+#rulebook::backdrop { background: rgb(18 15 13 / 68%); }
+.book-heading, .book-list li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+}
+#book-title { font-size: clamp(1.65rem, 6vw, 2.4rem); }
+.book-note { font-size: .94rem; color: var(--muted); margin-block: .4rem .9rem; }
+.book-empty { border-top: 3px double var(--line); padding-top: 1rem; }
+.book-empty a { display: inline-block; padding-block: .7rem; margin-right: .85rem; }
+.book-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .45rem;
+  margin: -.45rem;
+  scroll-padding: .45rem;
+}
+.book-list h3 { font-size: 1.42rem; padding-bottom: .5rem; border-bottom: 3px double var(--line); }
+.book-list ul { list-style: none; padding: 0; }
+.book-list ul + h3 { margin-top: 1rem; }
+.book-list li { border-bottom: 1px solid var(--line); }
+.book-list a { padding-block: .65rem; line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
+.book-list a:hover { text-decoration: underline; }
+.book-list button { font-size: .9rem; color: var(--muted); }
+@media print {
+  #saved, .save-item, #rulebook[open] { display: none; }
+}

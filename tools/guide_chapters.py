@@ -3,6 +3,8 @@ from html import escape
 from itertools import groupby
 import re
 
+from guide_plates import render_plate
+
 
 # Only the source formats used in the chapters. Raw HTML always stays text.
 INLINE = re.compile(
@@ -70,12 +72,28 @@ def table(lines, heading, render):
     yield "</tbody></table></div>"
 
 
-def chapter_blocks(source, chapters, repo):
+def heading_ids(source, key):
+    """Keep links stable if an editor inserts or renumbers sections."""
+    used = set()
+    for hashes, heading in re.findall(r"^(#{2,}) (.+)$", source, re.M):
+        words = re.sub(r"^\d+\.\s+", "", heading.lower())
+        slug = re.sub(r"[^a-z0-9]+", "-", words).strip("-") or "section"
+        base = anchor = f"chapter-{key}-{slug}"
+        suffix = 1
+        while anchor in used:
+            suffix += 1
+            anchor = f"{base}-{suffix}"
+        used.add(anchor)
+        yield anchor, heading, len(hashes)
+
+
+def chapter_blocks(source, chapters, repo, *, key=None):
     def render(text):
         return inline(text, chapters, repo)
 
     # The game rules use hanging indents for continuation lines.
     lines = re.sub(r"\n  +", " ", source).splitlines()
+    anchors = heading_ids(source, key)
     heading = ""
     for kind, group in groupby(lines, block_type):
         if kind == "blank":
@@ -84,7 +102,11 @@ def chapter_blocks(source, chapters, repo):
             for line in group:
                 hashes, _, heading = line.partition(" ")
                 level = min(6, len(hashes) + 2)
-                yield f"<h{level}>{render(heading)}</h{level}>"
+                attrs = ""
+                if key and level > 3:
+                    anchor, _, _ = next(anchors)
+                    attrs = f' id="{anchor}" tabindex="-1"'
+                yield f"<h{level}{attrs}>{render(heading)}</h{level}>"
         elif kind == "table":
             yield from table(group, heading, render)
         elif kind == "p":
@@ -101,14 +123,32 @@ def chapter_blocks(source, chapters, repo):
             yield f"</{kind}>"
 
 
-def render_chapters(root, questions, label, repo):
+def chapter_contents(source, key, name):
+    links = [f'<li><a href="#chapter-{key}">Introduction</a></li>']
+    for anchor, heading, depth in heading_ids(source, key):
+        indent = ' class="subtopic"' if depth > 2 else ""
+        links.append(f'<li{indent}><a href="#{anchor}">{escape(heading)}</a></li>')
+    return f"""<nav class="chapter-contents" aria-label="{escape(name)} contents">
+    <button type="button" aria-expanded="false" aria-controls="contents-{key}" hidden>
+      <strong>Contents</strong>
+      <span class="reading-count"></span>
+      <span class="reading-title"></span>
+    </button>
+    <ol id="contents-{key}">{''.join(links)}</ol>
+    <a href="#chapters">All chapters</a>
+  </nav>"""
+
+
+def render_chapters(root, questions, label, repo, example_ids):
     chapters = {f"{key}.md": key for key in questions}
     sections = []
     for key, question in questions.items():
         source = (root / "chapters" / f"{key}.md").read_text(encoding="utf-8")
-        body = "\n".join(chapter_blocks(source, chapters, repo))
+        body = "\n".join(chapter_blocks(source, chapters, repo, key=key))
         sections.append(f"""<details id="chapter-{key}" class="chapter">
   <summary><b>{escape(label(key))}</b><span>{escape(question)}</span></summary>
+  {chapter_contents(source, key, label(key))}
+  {render_plate(key, example_ids[key])}
   <div class="chapter-body">
 {body}
     <div class="references">

@@ -74,13 +74,13 @@
         "artifact"
       ],
       "metrics": {
-        "words": 646,
-        "lines": 69,
+        "words": 705,
+        "lines": 71,
         "findings": 0,
         "distinct_rules": 0,
         "em_dashes_per_1000_words": 0.0,
-        "sentence_length_stdev": 16.77,
-        "specific_markers": 17
+        "sentence_length_stdev": 15.63,
+        "specific_markers": 18
       },
       "suppressed": 0,
       "findings": []

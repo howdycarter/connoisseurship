@@ -10,6 +10,7 @@ import sys
 
 import slopgate
 from guide_chapters import render_chapters
+from guide_playground import playground_html
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs" / "site"
@@ -178,14 +179,15 @@ def score(entry, key):
 
 def example(entry):
     chapter = entry["chapter"]
+    illustration = (SITE / "ferry.svg").read_text(encoding="utf-8") if entry["id"] == "ferry-bell" else ""
     links = "".join(
         f'<a href="#{rid}">{rid} · <samp>{escape(slopgate.RULE_BY_ID[rid].title)}</samp></a>'
         for rid in entry["rules"]
     )
     style = "snippet" if chapter in {"design", "ui", "code", "foundations", "labs"} else "prose"
     return f"""
-    <article id="example-{entry['id']}" class="edit {style}" tabindex="-1">
-      <h3>{escape(entry['title'])}</h3>
+    <article id="example-{entry['id']}" class="edit {style}" data-profile="{escape(entry['profile'])}" tabindex="-1">
+      {illustration}<h3>{escape(entry['title'])}</h3>
       <p class="brief">{escape(entry['brief'])}</p>
       <dl>
         <dt>Before</dt><dd>{example_preview(entry, 'before')}</dd>
@@ -231,8 +233,25 @@ def sample_score(name, profile="auto"):
     return slopgate.scan_document(name, path.read_text(encoding="utf-8"), profile).score
 
 
+def rule_group(key, rules, pairs):
+    entries = "\n".join(rule_entry(rule, pairs[rule.id]) for rule in rules)
+    return f"""
+    <details open class="rule-group" id="rules-{key}">
+      <summary><b>{label(key)}</b><span>{len(rules)} rules</span>
+        <code>{rules[0].id} – {rules[-1].id}</code></summary>
+      {entries.lstrip()}
+    </details>"""
+
+
+def bundle(*files):
+    return "\n".join((SITE / file).read_text(encoding="utf-8").strip() for file in files)
+
+
 def render():
     rules = slopgate.RULES
+    groups = {}
+    for rule in rules:
+        groups.setdefault(rule.category, []).append(rule)
     pairs = json.loads((ROOT / "tools/tests/rule_examples.json").read_text(encoding="utf-8"))
     edits = json.loads((ROOT / "examples/gallery.json").read_text(encoding="utf-8"))
     known = {r.id for r in rules}
@@ -251,8 +270,10 @@ def render():
     svg = (ROOT / "assets/connoisseurship-logo.svg").read_text(encoding="utf-8")
     template = Template((SITE / "index.html.in").read_text(encoding="utf-8"))
     return template.substitute(
-        styles=(SITE / "guide.css").read_text(encoding="utf-8"),
-        script=(SITE / "guide.js").read_text(encoding="utf-8"),
+        styles=bundle("guide.css", "chapters.css", "plates.css", "playground.css",
+                      "practice.css", "saved.css"),
+        script=bundle("chapters.js", "playground.js", "practice.js", "saved.js", "guide.js"),
+        playground=playground_html().strip(),
         wordmark=asset(svg, "connoisseurship", "16 306 1742 410"),
         barrel=asset(svg, "barrel-and-grain", "156 12 1462 312"),
         repo=REPO,
@@ -268,13 +289,18 @@ def render():
         disciplines="\n".join(
             f'<a href="#example-{entry["id"]}">{label(entry["chapter"])}</a>' for entry in edits
         ),
-        chapters=render_chapters(ROOT, QUESTIONS, label, REPO),
+        chapters=render_chapters(ROOT, QUESTIONS, label, REPO,
+                                 {entry["chapter"]: entry["id"] for entry in edits}),
         rule_count=len(rules),
         categories="\n".join(
             f'<option value="{key}">{label(key)}</option>'
-            for key in sorted({rule.category for rule in rules})
+            for key in sorted(groups)
         ),
-        catalog="\n".join(rule_entry(rule, pairs[rule.id]) for rule in rules),
+        jumps="\n".join(
+            f'<a href="#rules-{key}">{label(key)}<span>{items[0].id} – {items[-1].id}</span></a>'
+            for key, items in groups.items()
+        ),
+        catalog="\n".join(rule_group(key, items, pairs) for key, items in groups.items()),
         version=escape(slopgate.VERSION),
     )
 

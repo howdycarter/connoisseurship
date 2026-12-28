@@ -34,7 +34,9 @@ npm ci --prefix tools/tests/browser
 npm test --prefix tools/tests/browser
 ```
 
-The tests open the standalone file at desktop and phone sizes, exercise history and filters, run accessibility checks and repeat key tasks with JavaScript disabled. After deployment, run `npm test --prefix tools/tests/browser -- --live` to check the public site against the local build.
+The tests open the standalone file at desktop and phone sizes. They cover rule search, keyboard focus, saved items, all ten exercises, draft comparisons and chapter navigation. They also run accessibility checks and repeat key tasks with JavaScript disabled. After deployment, run `npm test --prefix tools/tests/browser -- --live` to check the public site against the local build.
+
+The guide embeds the rule registry and runs its snippet checker in a browser worker. When changing Slopgate, run the Python suite with Node available. `tools/tests/test_playground.py` compares browser scores, rule IDs and match positions with the Python scanner on the gallery and rule examples. Add a case for any new exception or computed check.
 
 The guide includes chapters that quote the patterns Slopgate detects. A scan of the entire HTML file reports those passages. The UI test in `tools/tests/test_docs_site.py` verifies that each chapter matches its source, then excludes the reproduced text from the score while retaining its HTML controls.
 

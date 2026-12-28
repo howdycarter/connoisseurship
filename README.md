@@ -28,7 +28,9 @@ python tools/grade.py tools/tests/fixtures/slop-game.md --profile games --min-sc
 
 The first file scores 100. The game listing scores 49. Look for G007 on the promise of “hundreds of hours.” Replace the promise with a moment a player can actually see in the build. Zero as the minimum lets you read the full report without failing the command.
 
-In the [live field guide](https://connoisseurship.newton-carter.workers.dev/), [compare ten edits](https://connoisseurship.newton-carter.workers.dev/#gallery) or [search 76 rules](https://connoisseurship.newton-carter.workers.dev/#rules) for a match and a legitimate exception. To use it offline, open `docs/index.html` from your checkout. Rebuild it with `python tools/build_docs.py`.
+In the [live field guide](https://connoisseurship.newton-carter.workers.dev/), [try an edit](https://connoisseurship.newton-carter.workers.dev/#gallery) before you read the editor’s version. [Check a draft](https://connoisseurship.newton-carter.workers.dev/#check) in your browser and compare the score with your revision. The checker uses the default rules on plain text up to 8,000 characters. Use the CLI for project settings and file formats.
+
+[Search 76 rules](https://connoisseurship.newton-carter.workers.dev/#rules) for a match and a legitimate exception. Save rules and examples or [resume a chapter](https://connoisseurship.newton-carter.workers.dev/#chapters) in the same browser. Draft text stays in the tab. To use the guide offline, open `docs/index.html` from your checkout. Rebuild it with `python tools/build_docs.py`.
 
 ## Compare website screenshots
 

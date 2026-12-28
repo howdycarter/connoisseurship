@@ -5,6 +5,8 @@ const {resolve} = require("node:path");
 const {pathToFileURL} = require("node:url");
 const {chromium} = require("playwright-core");
 const axe = require("axe-core");
+const catalog = require("./catalog.cjs");
+const examples = require("../rule_examples.json");
 
 const file = resolve(__dirname, "../../../docs/index.html");
 const live = "https://connoisseurship.newton-carter.workers.dev/";
@@ -20,6 +22,144 @@ async function audit(page, where) {
   assert.deepEqual(violations, [], where + ": " + JSON.stringify(violations));
 }
 
+async function practice({page, find, click, fits}) {
+  await click("#practice-toggle");
+  assert.equal(await find("#practice-toggle").getAttribute("aria-pressed"), "true");
+  for (const link of await find(".gallery nav a").all()) {
+    await click(link);
+    const edit = find(".edit:visible");
+    const field = edit.locator(".practice textarea");
+    const [original, reference] = await edit.locator("dl pre code").allTextContents();
+    assert.ok(await edit.locator("dl").isHidden());
+    assert.equal(await field.inputValue(), original);
+    const revision = '<b id="my-words">Catch the last ferry.</b>';
+    await field.fill(revision);
+    await click(edit.locator(".compare-edit"));
+    await edit.locator(".practice-score").filter({hasText: "/100"}).waitFor();
+    assert.deepEqual(await edit.locator(".practice-diff pre").allTextContents(), [revision, reference]);
+    assert.equal(await find("#my-words").count(), 0, "revision became markup");
+    await fits();
+    if (await link.getAttribute("href") === "#example-empty-dispatch") {
+      await audit(page, "Compare edits");
+    }
+    await field.fill("One bell left.");
+    assert.ok(await edit.locator(".practice-result").isHidden());
+    await click(edit.locator(".reset-edit"));
+    assert.equal(await field.inputValue(), original);
+  }
+  await click("#practice-toggle");
+  assert.ok(await find(".edit:visible dl").isVisible());
+}
+
+async function playground({page, find, click, fits}) {
+  const field = find("#check-draft");
+  const score = number => page.waitForFunction(value =>
+    document.getElementById("check-score").textContent.trim() === value, String(number));
+  await click("#check-sample");
+  await find("#check-findings mark").first().waitFor();
+  await click("#check-clear");
+  assert.equal(await field.inputValue(), "");
+  await field.fill("a".repeat(8001));
+  assert.equal(await field.getAttribute("aria-invalid"), "true");
+  assert.equal(await find("#check-compare").isDisabled(), true);
+  await find("#check-profile").selectOption("all");
+  await field.fill(examples.W002.positive + "\n" + examples.U009.positive);
+  await find('#check-findings a[href="#W002"]').waitFor();
+  await find('#check-findings a[href="#U009"]').waitFor();
+  for (const id of ["G006", "K005", "U009", "W002"]) {
+    await find("#check-profile").selectOption(examples[id].profile);
+    await field.fill(examples[id].positive);
+    await find('#check-findings a[href="#' + id + '"]').first().waitFor();
+    await fits();
+  }
+  await score(98);
+  await click("#check-findings mark");
+  assert.equal(await field.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)),
+    await find("#check-findings mark").textContent());
+  await click("#check-compare");
+  assert.equal(await find("#check-original").textContent(), examples.W002.positive);
+  await field.fill(examples.W002.negative);
+  await score(100);
+  assert.equal(await find("#check-baseline").textContent(), "98");
+  await fits();
+  await audit(page, "Draft comparison");
+  await click("#check-clear");
+  assert.equal(await field.inputValue(), "");
+  assert.equal(await find("#check-original").textContent(), "");
+  assert.ok(await find("#check-history").isHidden());
+}
+
+async function bookmarks({page, find, click, fits}) {
+  await click('.gallery a[href="#example-ferry-bell"]');
+  await click("#example-ferry-bell .save-item");
+  await page.goto(url + "#W002", {timeout: 30000});
+  await click("#W002 .save-item");
+  assert.equal(await find("#saved").getAttribute("data-count"), "2");
+  await click("#saved");
+  await fits();
+  await audit(page, "Saved rulebook");
+  await page.keyboard.press("Escape");
+  assert.ok(await find("#rulebook").isHidden());
+  await page.reload({timeout: 30000});
+  assert.equal(await find("#W002 .save-item").getAttribute("aria-pressed"), "true");
+  await click("#saved");
+  await click('#rulebook a[href="#example-ferry-bell"]');
+  assert.ok(await find("#rulebook").isHidden());
+  assert.equal(await find("#example-ferry-bell .save-item").getAttribute("aria-pressed"), "true");
+  await click("#example-ferry-bell .save-item");
+  await click("#saved");
+  await click('#rulebook button[data-remove="W002"]');
+  assert.ok(await find("#rulebook .book-empty").isVisible());
+  await click("#rulebook .book-close");
+}
+
+async function chapterLinks({page, find, click, fits}) {
+  const contents = ".chapter[open] .chapter-contents";
+  const section = "#chapter-foundations-gestalt-how-perception-groups";
+  await click(contents + " button");
+  await fits();
+  await audit(page, "Chapter contents");
+  await click(contents + ' a[href="' + section + '"]');
+  assert.equal(new URL(page.url()).hash, section);
+  await find(section + ":focus").waitFor();
+  const heading = await find(section).boundingBox();
+  const bar = await find(contents).boundingBox();
+  assert.ok(heading.y >= bar.y + bar.height && heading.y < page.viewportSize().height);
+
+  const resume = '.chapter-resume a[href="' + section + '"]';
+  await find(resume).waitFor({state: "attached"});
+  await click(contents + ' > a[href="#chapters"]');
+  assert.ok(await find(section).isHidden());
+  await page.reload({timeout: 30000});
+  await click(resume);
+  await find(section + ":focus").waitFor();
+  const offset = await find(section).evaluate(heading => {
+    window.scrollBy(0, 275);
+    return heading.getBoundingClientRect().top;
+  });
+  await page.reload({timeout: 30000});
+  await page.waitForFunction(([selector, y]) =>
+    Math.abs(document.querySelector(selector).getBoundingClientRect().top - y) < 2, [section, offset]);
+  await click(contents + ' > a[href="#chapters"]');
+  await click(".chapter-resume button");
+  assert.ok(await find(".chapter-resume").isHidden());
+}
+
+async function withoutStorage({page, click, find}) {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() { throw new DOMException("Blocked", "SecurityError"); }
+    });
+  });
+  await page.reload({timeout: 30000});
+  await click('.gallery a[href="#example-ferry-bell"]');
+  await click("#example-ferry-bell .save-item");
+  await click("#saved");
+  assert.match(await find("#rulebook .book-note").innerText(), /this tab/);
+  await click('#rulebook a[href="#example-ferry-bell"]');
+  assert.ok(await find("#example-ferry-bell").isVisible());
+}
+
 async function journey(browser, width, height, javaScriptEnabled) {
   const phone = width < 600;
   const context = await browser.newContext({
@@ -31,6 +171,9 @@ async function journey(browser, width, height, javaScriptEnabled) {
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.on("requestfailed", r => errors.push(r.url()));
+    page.on("request", r => {
+      if (!r.isNavigationRequest() && /^https?:/.test(r.url())) errors.push("Unexpected request " + r.url());
+    });
     page.setDefaultTimeout(8000);
     const click = async selector => {
       const item = typeof selector === "string" ? find(selector) : selector;
@@ -41,6 +184,16 @@ async function journey(browser, width, height, javaScriptEnabled) {
     const fits = async () => assert.ok(await page.evaluate(() =>
       document.documentElement.scrollWidth <= innerWidth + 1), "overflow at " + page.url());
 
+    const ui = {page, find, click, fits};
+    if (javaScriptEnabled) {
+      await page.addInitScript({content: axe.source});
+      // Keep copy checks off the system clipboard, including after reloads.
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          value: {writeText: async text => { window.lastCopy = text; }}
+        });
+      });
+    }
     const response = await page.goto(url, {timeout: 30000});
     if (url === live) {
       assert.equal(response.status(), 200);
@@ -48,27 +201,21 @@ async function journey(browser, width, height, javaScriptEnabled) {
     }
     await fits();
     assert.equal(await find(".chapter").count(), 10);
-    assert.equal(await find(".rule:visible").count(), 76);
+    assert.equal(await find(".rule:visible").count(), javaScriptEnabled ? 0 : 76);
     if (!javaScriptEnabled) {
       assert.equal(await find(".edit:visible").count(), 10);
       await click("#verdict summary");
       assert.ok(await find("#decision").isVisible());
-      await click("#chapter-games summary");
+      await click("#chapter-games > summary");
       assert.ok(await find("#chapter-games h3").first().isVisible());
       await click("#W002 summary");
       assert.ok(await find("#W002 a").isVisible());
       await fits();
+      assert.deepEqual(errors, []);
       console.log(width, "no-script guide passed");
       return;
     }
 
-    await page.addScriptTag({content: axe.source});
-    // Check the exact clipboard payload without changing the system clipboard.
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, "clipboard", {
-        value: {writeText: async text => { window.lastCopy = text; }}
-      });
-    });
     await audit(page, "Opening");
     const choices = find("button.draft");
     assert.equal(await choices.count(), 2);
@@ -104,9 +251,14 @@ async function journey(browser, width, height, javaScriptEnabled) {
       }
     }
 
+    await practice(ui);
+    await playground(ui);
     await click('header a[href="#rules"]');
     const input = find("input[type=search]");
     const y = await top("input[type=search]");
+    assert.equal(await find(".rule-group:visible").count(), 6);
+    await click("#fold-groups");
+    assert.equal(await find(".rule:visible").count(), 76);
     const first = await top("#W001");
     if (phone) assert.ok(first < 260, "mobile search obscures results");
     await input.fill("W002");
@@ -136,10 +288,11 @@ async function journey(browser, width, height, javaScriptEnabled) {
     await page.goBack();
     await find("#G007[open]").waitFor();
     assert.equal(await find(".rule:visible").count(), 76);
+    await catalog(page, phone);
 
     await click('header a[href="#chapters"]');
     for (const chapter of await find(".chapter").all()) {
-      await click(chapter.locator("summary").first());
+      await click(chapter.locator(":scope > summary"));
       assert.ok(await chapter.locator("h3").first().isVisible());
       await fits();
     }
@@ -154,6 +307,10 @@ async function journey(browser, width, height, javaScriptEnabled) {
     }
     await page.reload({timeout: 30000});
     await find("#chapter-foundations[open]").waitFor();
+    await bookmarks(ui);
+    await click("#chapter-foundations > summary");
+    await chapterLinks(ui);
+    await withoutStorage(ui);
     assert.deepEqual(errors, []);
     console.log(width, "passed. First rule at", Math.round(first), "px. Search shift", shift, "px.");
   } finally {
