@@ -5,6 +5,130 @@
   "vintage": "2026",
   "score": 98,
   "grade": "A",
+  "grade_band": "Serve it",
+  "confidence": "low (single input)",
+  "methodology": {
+    "category_weights": {
+      "writing": 0.2,
+      "ui": 0.15,
+      "ux": 0.15,
+      "games": 0.15,
+      "code": 0.15,
+      "content": 0.1,
+      "brand": 0.1
+    },
+    "severity_points": {
+      "error": 8,
+      "warning": 3,
+      "advisory": 1
+    },
+    "cluster_penalty": "2 points per distinct rule beyond 2, per category",
+    "per_rule_cap": "first 3 hits full points, later hits half",
+    "grade_bands": [
+      {
+        "min": 90,
+        "grade": "A",
+        "meaning": "Serve it"
+      },
+      {
+        "min": 80,
+        "grade": "B",
+        "meaning": "Good bottle, minor notes"
+      },
+      {
+        "min": 65,
+        "grade": "C",
+        "meaning": "Drinkable, fix the notes"
+      },
+      {
+        "min": 50,
+        "grade": "D",
+        "meaning": "Corked risk"
+      },
+      {
+        "min": 0,
+        "grade": "F",
+        "meaning": "Pour it out, rebuild"
+      }
+    ]
+  },
+  "categories": {
+    "writing": {
+      "weight": 0.2,
+      "score": 97,
+      "grade": "A",
+      "flags": 1,
+      "distinct_rules": 1,
+      "cluster_penalty": 0,
+      "confidence": "medium"
+    },
+    "ui": {
+      "weight": 0.15,
+      "score": null,
+      "grade": null,
+      "flags": 0,
+      "confidence": "not graded",
+      "note": "no applicable input"
+    },
+    "ux": {
+      "weight": 0.15,
+      "score": null,
+      "grade": null,
+      "flags": 0,
+      "confidence": "not graded",
+      "note": "no applicable input"
+    },
+    "games": {
+      "weight": 0.15,
+      "score": null,
+      "grade": null,
+      "flags": 0,
+      "confidence": "not graded",
+      "note": "no applicable input"
+    },
+    "code": {
+      "weight": 0.15,
+      "score": null,
+      "grade": null,
+      "flags": 0,
+      "confidence": "not graded",
+      "note": "no applicable input"
+    },
+    "content": {
+      "weight": 0.1,
+      "score": 100,
+      "grade": "A",
+      "flags": 0,
+      "distinct_rules": 0,
+      "cluster_penalty": 0,
+      "confidence": "low"
+    },
+    "brand": {
+      "weight": 0.1,
+      "score": 100,
+      "grade": "A",
+      "flags": 0,
+      "distinct_rules": 0,
+      "cluster_penalty": 0,
+      "confidence": "low"
+    }
+  },
+  "top_5_moves": [
+    {
+      "rule_id": "W002",
+      "title": "Stock AI vocabulary",
+      "severity": "warning",
+      "count": 1,
+      "score_gain_estimate": 3,
+      "effort": "S (<30 min)",
+      "locations": [
+        "https://raw.githubusercontent.com/howdycarter/connoisseurship/main/README.md:5"
+      ],
+      "before": "Generated work fails in a specific way. It samples the median. Purple gradient, Inter, three identical cards. Delve, tap",
+      "after": "Replace with a plain verb or delete. Leverage becomes use.",
+      "priority": 3.0
+    }
+  ],
   "flags": {
     "error": 0,
     "warning": 1,
@@ -44,7 +168,7 @@
           "title": "Stock AI vocabulary",
           "fix": "Replace with a plain verb or delete. Leverage becomes use.",
           "source": "writing: vocabulary tells",
-          "fingerprint": "86ba3d650f406103"
+          "fingerprint": "8d5f56a16e008854"
         }
       ]
     }
